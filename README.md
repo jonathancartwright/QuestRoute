@@ -20,7 +20,7 @@ Press Ctrl+M, type `/qr`, or click the minimap button. Ctrl+M replaces the game'
 
 ## Install
 
-1. Download `PartyQuestRoute-0.9.2.zip` from the [latest release](https://github.com/jonathancartwright/QuestRoute/releases/latest). Don't use the green "Code" button: that folder has the wrong name for the game.
+1. Download `PartyQuestRoute-0.9.3.zip` from the [latest release](https://github.com/jonathancartwright/QuestRoute/releases/latest). Don't use the green "Code" button: that folder has the wrong name for the game.
 2. Unzip it into your WoW Forever addons folder, usually `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`. You should end up with `AddOns\PartyQuestRoute\PartyQuestRoute.toc`. If you have an older `QuestRoute` folder there, delete it.
 3. Install **QuestieDB** from CurseForge.
 4. Restart the game, then type `/qr`.

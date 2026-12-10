@@ -59,6 +59,26 @@ local function CancelSPF()
     if api and api.Cancel then pcall(api.Cancel, OWNER) end
 end
 
+---------------------------------------------------------------------------
+-- The game's focused quest, and the window's preview map, follow the step.
+---------------------------------------------------------------------------
+
+local function Focus(questID)
+    if QR.db.noQuestFocus or not QR.Quests.log[questID] then return end
+    local moved = Nav.focused ~= questID
+    Nav.focused = questID
+    if moved then QR.Preview:Focus(questID) end
+    local api = _G.C_SuperTrack
+    if not (api and api.SetSuperTrackedQuestID) then return end
+    -- A moment later, because Shortest Path changes what's tracked as it takes a new route.
+    C_Timer.After(0.5, function()
+        if Nav.focused ~= questID or not QR.Quests.log[questID] then return end
+        local current = api.GetSuperTrackedQuestID and api.GetSuperTrackedQuestID()
+        -- If you've focused something else yourself, it stays until the route moves to another quest.
+        if moved or not current or current == 0 then api.SetSuperTrackedQuestID(questID) end
+    end)
+end
+
 -- Re-aims after the itinerary changes. The chosen spot stays put while the current
 -- step is the same, so the arrow doesn't flip between two spawn areas.
 function Nav:Update(force)
@@ -91,6 +111,7 @@ function Nav:Update(force)
         self.signature = signature
         SendToSPF(stops)
     end
+    Focus(first.step.questID)
     self:ShowArrow()
 end
 
@@ -102,6 +123,7 @@ function Nav:Start()
     QR.char.navigating = true
     QR.char.paused, QR.char.detour = nil, nil
     self.sent = nil -- the player asked, so take Shortest Path over
+    self.focused = nil
     self:Update(true)
     QR.UI:Refresh()
 end
@@ -114,7 +136,7 @@ function Nav:Stop()
             QR.Route:Rebuild()
         end
     end
-    self.target, self.signature, self.sent = nil, nil, nil
+    self.target, self.signature, self.sent, self.focused = nil, nil, nil, nil
     CancelSPF()
     if self.arrow then self.arrow:Hide() end
     if QR.UI then QR.UI:Refresh() end
@@ -126,7 +148,7 @@ end
 
 -- Stops pointing anywhere, without forgetting the route.
 local function Quiet()
-    Nav.target, Nav.signature, Nav.sent = nil, nil, nil
+    Nav.target, Nav.signature, Nav.sent, Nav.focused = nil, nil, nil, nil
     CancelSPF()
     if Nav.arrow then Nav.arrow:Hide() end
 end
@@ -223,6 +245,7 @@ function Nav:UpdateDetour(force)
         self.signature = "side:" .. detour.key
         SendToSPF({ self.target })
     end
+    Focus(detour.questID)
     self:ShowArrow()
 end
 

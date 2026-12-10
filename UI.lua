@@ -657,6 +657,13 @@ function UI:DrawSetup()
         UI:Refresh()
     end)
 
+    Setting(list, "Focus the quest you're on (in the game and on the preview map)", not QR.db.noQuestFocus, function()
+        QR.db.noQuestFocus = not QR.db.noQuestFocus or nil
+        QR.Nav.focused = nil
+        if QR.Nav:Active() then QR.Nav:Update(true) end
+        UI:Refresh()
+    end)
+
     Setting(list, "Wait for the party before moving to the next step", not QR.db.noPartyWait, function()
         QR.db.noPartyWait = not QR.db.noPartyWait or nil
         QR.Route:Rebuild()

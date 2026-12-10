@@ -2,7 +2,7 @@
 ## Title: Party Quest Route
 ## Notes: Get your whole party through the zone without missing quests.
 ## Author: Jonathan
-## Version: 0.9.2
+## Version: 0.9.3
 ## X-License: GPL-3.0-or-later
 ## Category: Quests & Leveling
 ## OptionalDeps: QuestieDB, ShortestPathForever, OpenMap

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.9.3
+
+- When you move to another step, the game's focused quest and the preview map move with it. Turn this off in Setup.
+
 ## 0.9.2
 
 - New name: Party Quest Route. `/qr` still opens it.
