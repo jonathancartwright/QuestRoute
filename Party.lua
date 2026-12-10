@@ -4,12 +4,35 @@
 -- For everyone else the game only says whether they're on a quest.
 local _, QR = ...
 
-local Party = { peers = {}, queue = {}, told = {}, roster = {} }
+local Party = { peers = {}, queue = {}, told = {}, roster = {}, saidDone = {} }
 QR.Party = Party
 
 local PREFIX = "QuestRoute"
 local QUESTON_PREFIX = "QuestonPQ"
 local SPACING = 0.3 -- seconds between messages, to stay under the game's limit
+
+-- Limits on what's kept, far above anything a real quest log reaches, so a
+-- misbehaving sender can't fill your memory or your Party tab.
+local MAX_QUESTS = 100
+local MAX_DONE = 200
+local MAX_OBJECTIVES = 20
+local MAX_QUEUE = 200
+
+-- Addon messages can also be whispered by any stranger. These channels only
+-- carry messages from people in your group.
+local GROUP_CHANNELS = { PARTY = true, RAID = true, INSTANCE_CHAT = true }
+
+function Party:FromGroup(channel)
+    return GROUP_CHANNELS[channel] == true
+end
+
+-- Is there room for one more key?
+local function Room(list, key, most)
+    if list[key] ~= nil then return true end
+    local count = 0
+    for _ in pairs(list) do count = count + 1 end
+    return count < most
+end
 
 local function Short(name)
     return name and (name:match("^([^%-]+)") or name)
@@ -71,7 +94,7 @@ local function Pump()
 end
 
 local function Send(message)
-    if not Channel() then return end
+    if not Channel() or #Party.queue >= MAX_QUEUE then return end
     table.insert(Party.queue, message)
     if not ticking then
         ticking = true
@@ -125,18 +148,23 @@ local function Peer(name)
 end
 
 local function Changed()
-    QR:Debounce("party-ui", 0.5, function() QR.UI:Refresh() end)
+    QR:Debounce("party-ui", 0.5, function()
+        QR.Route:PartyChanged()
+        QR.UI:Refresh()
+    end)
 end
 
-QR:On("CHAT_MSG_ADDON", function(prefix, message, _, sender)
+QR:On("CHAT_MSG_ADDON", function(prefix, message, channel, sender)
     if prefix ~= PREFIX and prefix ~= QUESTON_PREFIX then return end
+    if not Party:FromGroup(channel) then return end
     if issecretvalue and (issecretvalue(message) or issecretvalue(sender)) then return end
     local name = Short(sender)
     if not name or name == UnitName("player") then return end
 
+    if prefix == PREFIX then Peer(name).route = true end
     if message == "H" and prefix == PREFIX then
         Peer(name).addon = true
-        QR:Debounce("party-answer", 1, function()
+        QR:Debounce("party-answer", 3, function()
             Party.told = {}
             Party:Broadcast()
         end)
@@ -153,20 +181,23 @@ QR:On("CHAT_MSG_ADDON", function(prefix, message, _, sender)
         if not complete then return end
         local objectives = {}
         for have, need in counts:gmatch("(%d+)/(%d+)") do
+            if #objectives == MAX_OBJECTIVES then break end
             objectives[#objectives + 1] = { have = tonumber(have), need = tonumber(need) }
         end
+        if not Room(peer.quests, id, MAX_QUESTS) then return end
         peer.quests[id] = { complete = complete == "1", objectives = objectives }
         peer.done[id] = nil
         -- They're on a quest we already finished: say so, so they don't try to share it back and forth.
-        if prefix == PREFIX and not QR.Quests.log[id] and C_QuestLog.IsQuestFlaggedCompleted
-            and C_QuestLog.IsQuestFlaggedCompleted(id) then
+        if prefix == PREFIX and not Party.saidDone[id] and not QR.Quests.log[id]
+            and C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(id) then
+            Party.saidDone[id] = true
             Send("D:" .. id)
         end
     elseif kind == "X" then
         peer.quests[id] = nil
     elseif kind == "D" then
         peer.quests[id] = nil
-        peer.done[id] = true
+        if Room(peer.done, id, MAX_DONE) then peer.done[id] = true end
     end
     Changed()
 end)
@@ -184,6 +215,7 @@ QR:On("GROUP_ROSTER_UPDATE", function()
         if not roster[name] then Party.peers[name] = nil end
     end
     if joined then
+        Party.saidDone = {} -- the newcomer hasn't heard
         QR:Debounce("party-hello", 2, function() Party:Hello() end)
     end
     Changed()
@@ -247,6 +279,37 @@ function Party:Overview()
         return a.id < b.id
     end)
     return quests, members
+end
+
+-- Online group members who can't receive a plan, because they don't run Quest Route.
+function Party:WithoutRoute()
+    local list = {}
+    for _, member in ipairs(self:Members()) do
+        local peer = self.peers[member.name]
+        if not (peer and peer.route) and not (UnitIsConnected and not UnitIsConnected(member.unit)) then
+            list[#list + 1] = member
+        end
+    end
+    return list
+end
+
+-- Who still has a step to do: an objective number, or nil for the turn-in.
+-- Returns { "Bob (needs 3)", ... }. Someone whose counts we can't see is only
+-- waited for at the turn-in, where being on the quest is enough to know.
+function Party:Behind(questID, objective)
+    local behind = {}
+    for _, member in ipairs(self:Members()) do
+        local state, objectives = self:Status(questID, member)
+        local theirs = objective and objectives and objectives[objective]
+        if objective then
+            if state == "progress" and theirs and theirs.have < theirs.need then
+                behind[#behind + 1] = member.name .. " (needs " .. (theirs.need - theirs.have) .. ")"
+            end
+        elseif state == "progress" or state == "ready" or state == "unknown" then
+            behind[#behind + 1] = member.name
+        end
+    end
+    return behind
 end
 
 -- "Thunder Ale 4/7 (needs 3)" for each thing still missing.

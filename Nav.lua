@@ -64,7 +64,8 @@ end
 function Nav:Update(force)
     if QR.char and QR.char.detour then return self:UpdateDetour(force) end
     -- An empty quest log means it hasn't loaded yet, not that everything is done.
-    if not self:Active() or QR.char.paused or #QR.Quests.order == 0 then return end
+    if not self:Active() or QR.char.paused then return end
+    if #QR.Quests.order == 0 and not (QR.Route.steps[1] and QR.Route.steps[1].held) then return end
     local stops = self:Stops()
     local first = stops[1]
     if not first then
@@ -106,7 +107,13 @@ function Nav:Start()
 end
 
 function Nav:Stop()
-    if QR.char then QR.char.navigating, QR.char.paused, QR.char.detour = false, nil, nil end
+    if QR.char then
+        QR.char.navigating, QR.char.paused, QR.char.detour = false, nil, nil
+        if QR.char.holds and next(QR.char.holds) then
+            QR.char.holds = {}
+            QR.Route:Rebuild()
+        end
+    end
     self.target, self.signature, self.sent = nil, nil, nil
     CancelSPF()
     if self.arrow then self.arrow:Hide() end
@@ -290,6 +297,9 @@ function Nav:DrawArrow()
     local step, point = target.step, target.point
     arrow.label:SetText(step.label .. (step.count and ("  " .. step.count) or ""))
 
+    if step.held then
+        arrow.label:SetText("Waiting: " .. step.label)
+    end
     local me = QR.Locations:Player()
     if not me or me.continent ~= point.continent then
         arrow.texture:Hide()
@@ -300,6 +310,9 @@ function Nav:DrawArrow()
     local distance = QR.Locations:Distance(me, point)
     local who = point.who and (point.who .. " - ") or ""
     arrow.detail:SetText(who .. (distance <= ARRIVED and "you're here" or (math.floor(distance) .. " yd")))
+    if step.held then
+        arrow.detail:SetText("For " .. step.waiting .. " - right-click to move on")
+    end
 
     local facing = GetPlayerFacing()
     if facing then

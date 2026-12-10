@@ -4,7 +4,10 @@ local _, QR = ...
 local Available = { list = {} }
 QR.Available = Available
 
-local PER_FRAME = 250 -- quests checked per frame, so the game doesn't stutter
+-- The nearby search is spread over many frames so the game doesn't stutter: each
+-- one stops at this many quests, or sooner on a slower computer.
+local PER_FRAME = 250
+local BUDGET = 8      -- milliseconds
 local GREY = 8        -- skip quests this many levels below you
 local MAX_SHOWN = 40
 
@@ -148,11 +151,13 @@ function Available:Scan()
     local function Step()
         if run ~= self.run then return end -- a newer scan has taken over
         local last = math.min(index + PER_FRAME - 1, #ids)
-        for i = index, last do
-            local ok, entry = pcall(Check, ids[i], me)
+        local started = debugprofilestop()
+        while index <= last do
+            local ok, entry = pcall(Check, ids[index], me)
             if ok and entry then found[#found + 1] = entry end
+            index = index + 1
+            if debugprofilestop() - started > BUDGET then break end
         end
-        index = last + 1
         if index <= #ids then
             C_Timer.After(0, Step)
             return

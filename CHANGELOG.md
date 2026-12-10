@@ -1,5 +1,30 @@
 # Change log
 
+## 0.9.1
+
+Safety and smoothness, after a review of the code.
+
+- Only messages from your group are read. Before, a stranger could whisper your addon a fake route or fake quest progress.
+- Limits on how much another player's addon can send, and one route pop-up per person every 10 seconds.
+- The Nearby search now takes only a few milliseconds of each frame, to avoid stutter on slower computers.
+
+## 0.9.0
+
+- Sharing a plan with someone who doesn't have Quest Route? It now offers to share the plan's quests with them, one click each.
+
+## 0.8.0
+
+- New icon and minimap button: three party pins on a map.
+- The route waits when someone in your party hasn't finished a step, and tells you who. Skip, or click the step list, to move on anyway. Turn it off in Setup.
+
+## 0.7.0
+
+- New look: a torn, aged-paper window and step list with a calm centre that's easy to read, a compass icon, and a new minimap button.
+
+## 0.6.1
+
+- Press Ctrl+M to open Quest Route. This replaces the game's music on/off key; change it in Options > Keybindings > Quest Route.
+
 ## 0.6.0
 
 - Nearby tab: tick boxes to also show profession, reputation, repeatable, holiday and low-level quests.

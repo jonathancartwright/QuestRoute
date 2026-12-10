@@ -43,12 +43,15 @@ local function Create()
         QR.db.tracker = { point, relative, x, y }
     end)
 
-    local back = frame:CreateTexture(nil, "BACKGROUND")
-    back:SetAllPoints()
-    back:SetColorTexture(0, 0, 0, 0.65)
+    QR.Theme:Scrap(frame)
 
     frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-    frame.title:SetPoint("TOPLEFT", 8, -7)
+    frame.title:SetPoint("TOPLEFT", 30, -7)
+    local logo = frame:CreateTexture(nil, "ARTWORK")
+    logo:SetTexture(QR.Theme.LOGO)
+    logo:SetSize(19, 19)
+    logo:SetPoint("TOPLEFT", 7, -4)
+    QR.Theme:Text(frame.title, QR.Theme.BRICK)
 
     frame.main = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
     frame.main:SetSize(112, 20)
@@ -72,9 +75,8 @@ local function Row(frame, i)
         row.text:SetWidth(WIDTH - 16)
         row.text:SetJustifyH("LEFT")
         row.text:SetWordWrap(false)
-        local wash = row:CreateTexture(nil, "HIGHLIGHT")
-        wash:SetAllPoints()
-        wash:SetColorTexture(1, 1, 1, 0.12)
+        QR.Theme:Text(row.text)
+        QR.Theme:Hover(row)
         row:SetScript("OnLeave", function() GameTooltip:Hide() end)
         Tracker.rows[i] = row
     end
@@ -114,7 +116,7 @@ function Tracker:Refresh()
 
     if detour then
         frame.title:SetText("Side trip")
-        Add("|cffffd100> " .. detour.label .. "|r", nil, detour.label,
+        Add(QR.Theme.brick .. "> " .. detour.label .. "|r", nil, detour.label,
             "Your route carries on when this is done.")
     elseif paused then
         frame.title:SetText("Route paused")
@@ -125,14 +127,24 @@ function Tracker:Refresh()
     for i = 1, math.min(count, #QR.Route.steps) do
         local step = QR.Route.steps[i]
         local text = i .. ". " .. step.label .. (step.count and ("  " .. step.count) or "")
-        if detour or paused then
-            text = "|cff999999" .. text .. "|r"
+        if step.held then
+            text = QR.Theme.red .. "! " .. text .. "|r"
+        elseif detour or paused then
+            text = QR.Theme.grey .. text .. "|r"
         elseif i == 1 then
-            text = "|cff40ff40" .. text .. "|r"
+            text = QR.Theme.green .. "> " .. text .. "|r"
         end
-        Add(text, function()
-            QR.Nav:Detour({ kind = "step", questID = step.questID, key = step.key, label = step.label })
-        end, step.label, "Click to do this one now. Your route's order stays as it is.")
+        if step.held then
+            local function MoveOn() QR.Route:MoveOn(step.key) end
+            local why = "Not everyone has finished: " .. step.waiting .. ". Click to move on anyway."
+            Add(text, MoveOn, step.label, why)
+            Add(QR.Theme.red .. "   Waiting for " .. step.waiting .. "|r", MoveOn, step.label, why)
+            Add(QR.Theme.brick .. "   Click here to move on|r", MoveOn, step.label, why)
+        else
+            Add(text, function()
+                QR.Nav:Detour({ kind = "step", questID = step.questID, key = step.key, label = step.label })
+            end, step.label, "Click to do this one now. Your route's order stays as it is.")
+        end
     end
 
     if detour then

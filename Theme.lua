@@ -1,10 +1,8 @@
--- Parchment and ink. Uses only artwork that ships with the game.
+-- Torn parchment and ink. The paper and icon in Art\ were generated for this addon.
 local _, QR = ...
 
 local Theme = {}
 QR.Theme = Theme
-
-local PARCHMENT = "Interface\\ACHIEVEMENTFRAME\\UI-GuildAchievement-Parchment-Horizontal-Desaturated.png"
 
 Theme.INK = { 0.07, 0.03, 0.00 }
 Theme.BRICK = { 0.42, 0.10, 0.02 }
@@ -22,27 +20,41 @@ function Theme:Text(fontString, color)
     fontString:SetShadowOffset(0, 0)
 end
 
--- Paper background and a leather-brown edge for a window.
+local ART = "Interface\\AddOns\\QuestRoute\\Art\\"
+Theme.ICON = ART .. "Icon"
+Theme.LOGO = ART .. "Logo" -- larger, for headings
+Theme.PIN = ART .. "Pin" -- round, for the minimap button
+
+-- A torn sheet of old paper behind a window. It reaches a little past the frame
+-- so the ragged edges don't run under the buttons and lists.
 function Theme:Window(frame)
-    frame:SetBackdrop({
-        edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border",
-        edgeSize = 32,
-        insets = { left = 8, right = 8, top = 8, bottom = 8 },
-    })
-    frame:SetBackdropBorderColor(0.80, 0.62, 0.40)
+    local paper = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
+    paper:SetTexture(ART .. "Paper")
+    paper:SetPoint("TOPLEFT", -28, 24)
+    paper:SetPoint("BOTTOMRIGHT", 28, -24)
+end
 
-    -- Light cream underneath. The paper art on top is kept faint: at full strength
-    -- it darkens the page so much that the ink is hard to read.
-    local base = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
-    base:SetPoint("TOPLEFT", 8, -8)
-    base:SetPoint("BOTTOMRIGHT", -8, 8)
-    base:SetColorTexture(0.95, 0.89, 0.74, 1)
-
-    local paper = frame:CreateTexture(nil, "BACKGROUND", nil, -7)
-    paper:SetPoint("TOPLEFT", 8, -8)
-    paper:SetPoint("BOTTOMRIGHT", -8, 8)
-    paper:SetTexture(PARCHMENT)
-    paper:SetVertexColor(1, 0.95, 0.82, 0.25)
+-- A smaller torn scrap, for a panel whose height changes. The top and bottom
+-- keep their shape and only the middle stretches.
+function Theme:Scrap(frame)
+    local OUT, CAP, CUT = 18, 34, 0.12
+    local function Piece(from, to)
+        local piece = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
+        piece:SetTexture(ART .. "Scrap")
+        piece:SetTexCoord(0, 1, from, to)
+        return piece
+    end
+    local top = Piece(0, CUT)
+    top:SetPoint("TOPLEFT", -OUT, OUT)
+    top:SetPoint("TOPRIGHT", OUT, OUT)
+    top:SetHeight(CAP)
+    local bottom = Piece(1 - CUT, 1)
+    bottom:SetPoint("BOTTOMLEFT", -OUT, -OUT)
+    bottom:SetPoint("BOTTOMRIGHT", OUT, -OUT)
+    bottom:SetHeight(CAP)
+    local middle = Piece(CUT, 1 - CUT)
+    middle:SetPoint("TOPLEFT", top, "BOTTOMLEFT")
+    middle:SetPoint("BOTTOMRIGHT", bottom, "TOPRIGHT")
 end
 
 -- A thin ruled line, as under a heading in a journal.

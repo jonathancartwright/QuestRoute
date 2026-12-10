@@ -1,8 +1,10 @@
+<p align="center"><img src=".github/banner.png" alt="Quest Route: get your whole party through the zone without missing quests" width="100%"></p>
+
 # Quest Route
 
 Pick your quests, get a short route through them, and see where your party is on each one. For World of Warcraft: Forever.
 
-Type `/qr` or click the minimap button.
+Press Ctrl+M, type `/qr`, or click the minimap button. Ctrl+M replaces the game's music on/off key; change it under Options > Keybindings > Quest Route.
 
 ## Features
 
@@ -12,12 +14,13 @@ Type `/qr` or click the minimap button.
 - **Next steps on screen.** A small list of what's coming up, with as many steps as you like.
 - **Pause and side trips.** Pause the route, or take a quick detour and have the route carry on afterwards.
 - **Nearby quests.** Find quests in your zone you don't have yet, and go pick them up. Filters show profession, reputation, repeatable, holiday and low-level quests too.
+- **Waits for your party.** If someone hasn't finished a step, the route stays on it and tells you who. Skip to move on anyway.
 - **Party.** See who is missing a quest, share it with one click, and see what each person still needs.
-- **Plans.** Save routes, load them later, and send them to your group. Receivers can save their own route first and restore it afterwards.
+- **Plans.** Save routes, load them later, and send them to your group. Receivers can save their own route first and restore it afterwards. Friends without Quest Route can be sent the plan's quests instead.
 
 ## Install
 
-1. Download `QuestRoute-0.6.0.zip` from the [latest release](https://github.com/jonathancartwright/QuestRoute/releases/latest). Don't use the green "Code" button: that folder has the wrong name for the game.
+1. Download `QuestRoute-0.9.1.zip` from the [latest release](https://github.com/jonathancartwright/QuestRoute/releases/latest). Don't use the green "Code" button: that folder has the wrong name for the game.
 2. Unzip it into your WoW Forever addons folder, usually `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`. You should end up with `AddOns\QuestRoute\QuestRoute.toc`.
 3. Install **QuestieDB** from CurseForge.
 4. Restart the game, then type `/qr`.
@@ -54,6 +57,10 @@ Only want to share quest progress and routes? Quest Route alone does that, but w
 | `/qr arrow` | Show or hide the arrow |
 | `/qr minimap` | Show or hide the minimap button |
 | `/qr reset` | Put windows back where they started |
+
+## Artwork
+
+The paper, icons and banner were generated with Z-Image Turbo in ComfyUI.
 
 ## Credits
 

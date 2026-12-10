@@ -146,7 +146,7 @@ local function RegisterToggle()
     api.RegisterMenuToggle("QuestRoute", {
         id = "route",
         label = "Quest route",
-        icon = "Interface\\Icons\\INV_Misc_Map_01",
+        icon = QR.Theme.ICON,
         get = Enabled,
         set = function(on)
             QR.db.hideMapRoute = not on or nil

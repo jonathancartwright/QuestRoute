@@ -69,6 +69,32 @@ QR:On("QUEST_ACCEPTED", LogChanged)
 QR:On("QUEST_REMOVED", LogChanged)
 QR:On("QUEST_TURNED_IN", LogChanged)
 
+-- The key binding in Bindings.xml. Players choose the key in the game's options.
+BINDING_NAME_QUESTROUTE_TOGGLE = "Open or close Quest Route"
+function QuestRoute_Toggle()
+    QR.UI:Toggle()
+end
+
+-- Gives the window Ctrl+M, once. The game uses that to switch music off and on,
+-- which we take over; a key you've given to anything else is left alone.
+local function DefaultKey()
+    if not QR.db or QR.db.keyOffered or InCombatLockdown() then return end
+    if not (SetBinding and GetBindingKey and GetBindingAction) then return end
+    QR.db.keyOffered = true
+    if GetBindingKey("QUESTROUTE_TOGGLE") then return end
+    local current = GetBindingAction("CTRL-M")
+    if current and current ~= "" and current ~= "TOGGLEMUSIC" then
+        QR:Print("Ctrl+M is already in use. Pick a key in Options > Keybindings > Quest Route.")
+    elseif SetBinding("CTRL-M", "QUESTROUTE_TOGGLE") then
+        local save = SaveBindings or AttemptToSaveBindings
+        if save then save(GetCurrentBindingSet()) end
+        QR:Print("press Ctrl+M to open. You can change the key in Options > Keybindings.")
+    end
+end
+-- Wait a moment after login so the saved key bindings are in place.
+QR:On("PLAYER_LOGIN", function() C_Timer.After(3, DefaultKey) end)
+QR:On("PLAYER_REGEN_ENABLED", DefaultKey)
+
 SLASH_QUESTROUTE1 = "/qr"
 SLASH_QUESTROUTE2 = "/questroute"
 SlashCmdList.QUESTROUTE = function(input)

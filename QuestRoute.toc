@@ -1,14 +1,14 @@
 ## Interface: 16001
 ## Title: Quest Route
-## Notes: Pick your quests, get the quickest route, and see where your party is on each one.
+## Notes: Get your whole party through the zone without missing quests.
 ## Author: Jonathan
-## Version: 0.6.0
+## Version: 0.9.1
 ## X-License: GPL-3.0-or-later
 ## Category: Quests & Leveling
 ## OptionalDeps: QuestieDB, ShortestPathForever, OpenMap
 ## SavedVariables: QuestRouteDB
 ## SavedVariablesPerCharacter: QuestRouteCharDB
-## IconTexture: Interface\Icons\INV_Misc_Map_01
+## IconTexture: Interface\AddOns\QuestRoute\Art\Icon
 
 Core.lua
 Theme.lua

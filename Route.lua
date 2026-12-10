@@ -39,6 +39,113 @@ function Route:StepsFor(entry)
     return StepsFor(entry)
 end
 
+---------------------------------------------------------------------------
+-- Waiting for the party: a step you've finished stays in the route until
+-- everyone else on that quest has finished it too.
+---------------------------------------------------------------------------
+
+local function Holds()
+    QR.char.holds = QR.char.holds or {}
+    return QR.char.holds
+end
+
+local function Waiting()
+    return QR.Nav:Active() and not QR.db.noPartyWait and IsInGroup()
+end
+
+-- Did you just finish this step (rather than drop the quest)?
+local function Finished(questID, objective)
+    local entry = QR.Quests.log[questID]
+    if objective then
+        local mine = entry and entry.objectives[objective]
+        return entry ~= nil and (entry.complete or (mine and mine.finished)) or false
+    end
+    return not entry and C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(questID) or false
+end
+
+-- Starts holding any step that has just been finished while others are behind.
+local function Hold(order, byKey)
+    if not Waiting() then return end
+    local holds = Holds()
+    for _, key in ipairs(order) do
+        local id, part = key:match("^(%d+):(%w+)$")
+        local questID, objective = tonumber(id), tonumber(part)
+        if questID and not byKey[key] and not holds[key] and Finished(questID, objective) then
+            local behind = QR.Party:Behind(questID, objective)
+            if #behind > 0 then
+                local label = objective and QR.Quests:ObjectiveName(questID, objective)
+                    or ("Turn in " .. QR.Quests:Title(questID))
+                holds[key] = { questID = questID, objective = objective, label = label }
+                local warning = "not everyone has finished " .. label .. ": " .. table.concat(behind, ", ")
+                QR:Print(warning .. ". Waiting for them (Skip to move on).")
+                if UIErrorsFrame then UIErrorsFrame:AddMessage("Quest Route: " .. warning, 1, 0.6, 0.1) end
+            end
+        end
+    end
+end
+
+-- The steps being held, dropping any that everyone has now finished.
+local function Held()
+    local steps = {}
+    local holds = Holds()
+    for key, hold in pairs(holds) do
+        local behind = Waiting() and QR.Party:Behind(hold.questID, hold.objective) or {}
+        if #behind == 0 then
+            holds[key] = nil
+            if Waiting() then QR:Print("everyone has finished " .. hold.label .. ". Moving on.") end
+        else
+            local entry = QR.Quests.log[hold.questID]
+            local points
+            if hold.objective and entry then
+                points = QR.Locations:Objective(hold.questID, hold.objective, entry.objectives)
+            else
+                points = QR.Locations:TurnIn(hold.questID)
+            end
+            steps[#steps + 1] = {
+                key = key,
+                questID = hold.questID,
+                objective = hold.objective,
+                points = points,
+                label = hold.label,
+                held = true,
+                waiting = table.concat(behind, ", "),
+            }
+        end
+    end
+    table.sort(steps, function(a, b) return a.key < b.key end)
+    return steps
+end
+
+-- Stops waiting for this step.
+function Route:MoveOn(key)
+    Holds()[key] = nil
+    for i, step in ipairs(self.steps) do
+        if step.key == key then
+            table.remove(self.steps, i)
+            break
+        end
+    end
+    self:Save()
+    self:Released()
+end
+
+-- Someone else's progress changed.
+function Route:PartyChanged()
+    if not QR.char or not next(Holds()) then return end
+    self:Rebuild()
+    self:Released()
+end
+
+function Route:Released()
+    if #self.steps == 0 and QR.Nav:Active() then
+        QR.Nav:Stop()
+        QR:Print("route finished.")
+    else
+        QR.Nav:Update(true)
+    end
+    QR.UI:Refresh()
+end
+
 -- Brings the itinerary up to date with the quest log, keeping the order the player has.
 function Route:Rebuild()
     local picked, order = QR.char.picked, QR.char.order
@@ -50,6 +157,11 @@ function Route:Rebuild()
                 fresh[#fresh + 1] = step
             end
         end
+    end
+    Hold(order, byKey)
+    for _, step in ipairs(Held()) do
+        byKey[step.key] = step
+        fresh[#fresh + 1] = step
     end
     -- Quests that left the log are forgotten. An empty log means it hasn't loaded yet.
     if #QR.Quests.order > 0 then
@@ -214,6 +326,8 @@ end
 
 -- Puts the current step at the back of the line.
 function Route:Skip()
+    local first = self.steps[1]
+    if first and first.held then return self:MoveOn(first.key) end
     if #self.steps < 2 then return end
     table.insert(self.steps, table.remove(self.steps, 1))
     self:Save()

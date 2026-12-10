@@ -92,7 +92,7 @@ end
 ---------------------------------------------------------------------------
 
 function UI:Create()
-    local frame = CreateFrame("Frame", "QuestRouteWindow", UIParent, "BackdropTemplate")
+    local frame = CreateFrame("Frame", "QuestRouteWindow", UIParent)
     frame:SetSize(WIDTH, HEIGHT)
     local saved = QR.db.window
     if saved then
@@ -118,6 +118,10 @@ function UI:Create()
     title:SetPoint("TOP", 0, -18)
     title:SetText("Quest Route")
     QR.Theme:Text(title)
+    local logo = frame:CreateTexture(nil, "ARTWORK")
+    logo:SetTexture(QR.Theme.LOGO)
+    logo:SetSize(36, 36)
+    logo:SetPoint("RIGHT", title, "LEFT", -8, 0)
     QR.Theme:Rule(frame, 16, 64, WIDTH - 32)
     local close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", -6, -6)
@@ -342,7 +346,11 @@ function UI:DrawSteps()
         local nowhere = #step.points == 0 and " " .. QR.Theme.grey .. "(no location)|r" or ""
         row.text:SetText((current and QR.Theme.green .. "> " or "") .. i .. ". " .. step.label
             .. (step.count and (" " .. step.count) or "") .. (current and "|r" or "") .. nowhere)
-        Tooltip(row, step.label, QR.Quests:Title(step.questID))
+        Tooltip(row, step.label, step.held and ("Waiting for " .. step.waiting .. ". Press Skip to move on.")
+            or QR.Quests:Title(step.questID))
+        if step.held then
+            row.text:SetText(QR.Theme.red .. "! " .. i .. ". " .. step.label .. " - waiting for " .. step.waiting .. "|r")
+        end
         row:SetScript("OnClick", function() QR.Route:MoveToTop(i) end)
     end
     if #QR.Route.steps == 0 then
@@ -649,6 +657,16 @@ function UI:DrawSetup()
         UI:Refresh()
     end)
 
+    Setting(list, "Wait for the party before moving to the next step", not QR.db.noPartyWait, function()
+        QR.db.noPartyWait = not QR.db.noPartyWait or nil
+        QR.Route:Rebuild()
+        QR.Route:Released()
+    end)
+
+    local key = GetBindingKey and GetBindingKey("QUESTROUTE_TOGGLE")
+    list:Add(22).text:SetText("Key to open Quest Route: " .. (key
+        or "not set. Choose one in the game menu: Options > Keybindings > Quest Route."))
+
     local steps = QR.Tracker:Count()
     local row = list:Add(26)
     row.text:SetWidth(330)
@@ -707,7 +725,7 @@ end
 if AddonCompartmentFrame and AddonCompartmentFrame.RegisterAddon then
     AddonCompartmentFrame:RegisterAddon({
         text = "Quest Route",
-        icon = "Interface\\Icons\\INV_Misc_Map_01",
+        icon = QR.Theme.ICON,
         notCheckable = true,
         func = function() UI:Toggle() end,
     })
