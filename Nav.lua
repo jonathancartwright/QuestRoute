@@ -16,6 +16,7 @@ end
 
 -- The steps that have a place, each with the spot chosen for it.
 function Nav:Stops()
+    if QR.Gather:Active() then return QR.Gather:Stops() end
     local stops, here = {}, QR.Locations:Player()
     for _, step in ipairs(QR.Route.steps) do
         local point = QR.Route:Nearest(step, here)
@@ -82,6 +83,7 @@ end
 -- Re-aims after the itinerary changes. The chosen spot stays put while the current
 -- step is the same, so the arrow doesn't flip between two spawn areas.
 function Nav:Update(force)
+    if QR.Gather:Active() then return QR.Gather:Update(force) end
     if QR.char and QR.char.detour then return self:UpdateDetour(force) end
     -- An empty quest log means it hasn't loaded yet, not that everything is done.
     if not self:Active() or QR.char.paused then return end
@@ -121,6 +123,7 @@ function Nav:Start()
         return
     end
     QR.char.navigating = true
+    QR.char.gathering = nil
     QR.char.paused, QR.char.detour = nil, nil
     self.sent = nil -- the player asked, so take Shortest Path over
     self.focused = nil
@@ -131,6 +134,7 @@ end
 function Nav:Stop()
     if QR.char then
         QR.char.navigating, QR.char.paused, QR.char.detour = false, nil, nil
+        QR.char.gathering = nil
         if QR.char.holds and next(QR.char.holds) then
             QR.char.holds = {}
             QR.Route:Rebuild()
@@ -151,6 +155,23 @@ local function Quiet()
     Nav.target, Nav.signature, Nav.sent, Nav.focused = nil, nil, nil, nil
     CancelSPF()
     if Nav.arrow then Nav.arrow:Hide() end
+end
+
+function Nav:Quiet()
+    Quiet()
+end
+
+-- Points the arrow (and Shortest Path) at a list of stops that isn't the quest route.
+function Nav:Aim(stops)
+    if not stops[1] then return end
+    self.target = stops[1]
+    if InCombatLockdown() then
+        self.signature = nil
+    else
+        self.signature = "aim"
+        SendToSPF(stops)
+    end
+    self:ShowArrow()
 end
 
 function Nav:Pause()
@@ -176,6 +197,7 @@ end
 -- The route waits, and carries on once the trip is done.
 function Nav:Detour(detour)
     Quiet()
+    QR.char.gathering = nil
     QR.char.detour = detour
     QR:Print("side trip: " .. detour.label .. ".")
     self:UpdateDetour(true)
@@ -281,7 +303,13 @@ local function CreateArrow()
     end)
     frame:SetScript("OnMouseUp", function(_, button)
         if button ~= "RightButton" then return end
-        if QR.char.detour then Nav:EndDetour() else QR.Route:Skip() end
+        if QR.Gather:Active() then
+            QR.Gather:Skip()
+        elseif QR.char.detour then
+            Nav:EndDetour()
+        else
+            QR.Route:Skip()
+        end
     end)
     frame:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")

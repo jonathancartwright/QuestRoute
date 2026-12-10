@@ -79,7 +79,7 @@ function Map:Draw()
 
         local previous
         local me = QR.Locations:Player()
-        if me and QR.Nav:Active() then
+        if me and (QR.Nav:Active() or QR.Gather:Active()) then
             local x, y = OnCanvas(me, openMap)
             if x then previous = { x = x * width, y = y * height } end
         end
@@ -112,7 +112,7 @@ function Map:Draw()
                 end
                 pin.number:SetText(number)
                 pin.title = number .. ". " .. stop.step.label
-                pin.quest = QR.Quests:Title(stop.step.questID)
+                pin.quest = stop.step.questID and QR.Quests:Title(stop.step.questID)
                 pin:Show()
                 previous = here
             else

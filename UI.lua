@@ -130,8 +130,10 @@ function UI:Create()
     self.routeTab:SetPoint("TOPLEFT", 16, -38)
     self.nearbyTab = Button(frame, "Nearby", 100, function() UI:Show("nearby") end)
     self.nearbyTab:SetPoint("LEFT", self.routeTab, "RIGHT", 4, 0)
+    self.gatherTab = Button(frame, "Gather", 100, function() UI:Show("gather") end)
+    self.gatherTab:SetPoint("LEFT", self.nearbyTab, "RIGHT", 4, 0)
     self.partyTab = Button(frame, "Party", 100, function() UI:Show("party") end)
-    self.partyTab:SetPoint("LEFT", self.nearbyTab, "RIGHT", 4, 0)
+    self.partyTab:SetPoint("LEFT", self.gatherTab, "RIGHT", 4, 0)
     self.plansTab = Button(frame, "Plans", 100, function() UI:Show("plans") end)
     self.plansTab:SetPoint("LEFT", self.partyTab, "RIGHT", 4, 0)
     self.setupTab = Button(frame, "Setup", 100, function() UI:Show("setup") end)
@@ -192,6 +194,24 @@ function UI:Create()
     end
     self.nearbyList = List(nearby, 16, WIDTH - 52, 100, 16)
 
+    -- Gather page
+    local gather = CreateFrame("Frame", nil, frame)
+    gather:SetAllPoints()
+    self.gatherPage = gather
+    self.gatherTypes = {}
+    for i, kind in ipairs(QR.Gather.TYPES) do
+        local button = Button(gather, kind.label, 90, function() QR.Gather:SetType(kind.key) end)
+        button:SetPoint("TOPLEFT", 16 + (i - 1) * 94, -70)
+        self.gatherTypes[kind.key] = button
+    end
+    self.gatherGo = Button(gather, "Start gathering", 130, function()
+        if QR.Gather:Active() then QR.Gather:Stop() else QR.Gather:Start() end
+    end)
+    self.gatherGo:SetPoint("TOPLEFT", 420, -70)
+    self.gatherSkip = Button(gather, "Skip spot", 90, function() QR.Gather:Skip() end)
+    self.gatherSkip:SetPoint("LEFT", self.gatherGo, "RIGHT", 4, 0)
+    self.gatherList = List(gather, 16, WIDTH - 52, 100, 16)
+
     -- Party page
     local party = CreateFrame("Frame", nil, frame)
     party:SetAllPoints()
@@ -247,6 +267,7 @@ end
 
 function UI:Show(tab)
     if not self.frame then self:Create() end
+    QR.Gather.cache = nil -- GatherMate may have learned or imported nodes
     self.tab = tab or self.tab
     self.frame:Show()
     QR.Quests:Refresh()
@@ -605,6 +626,38 @@ local function Setting(list, label, shown, onClick)
     row.text:SetText(label)
 end
 
+function UI:DrawGather()
+    local list = self.gatherList
+    list:Clear()
+    local gather = QR.Gather
+    local ready = gather:Available()
+    local kind = gather:Type()
+    for key, button in pairs(self.gatherTypes) do button:SetEnabled(ready and key ~= kind.key) end
+    self.gatherGo:SetEnabled(ready)
+    self.gatherGo:SetText(gather:Active() and "Stop gathering" or "Start gathering")
+    self.gatherSkip:SetEnabled(gather:Active())
+    if not ready then
+        list:Add().text:SetText(QR.Theme.red .. "Turn on the GatherMate2 addon to use gathering.|r")
+        return
+    end
+    local map = C_Map.GetBestMapForUnit("player")
+    local names, known = gather:Names(map)
+    Heading(list, "Looking for: " .. gather:Describe())
+    list:Add(20).text:SetText(QR.Theme.grey .. "Tick the ones you want, or leave them all unticked for " .. kind.any
+        .. ". Counts are for " .. QR.Areas:Name(map) .. ".|r")
+    for _, entry in ipairs(names) do
+        local row = list:Add(22)
+        Checkbox(row, 4, gather:Picks()[entry.name] == true, function() gather:Toggle(entry.name) end)
+        row.text:SetText(entry.name .. "  -  " .. (entry.here > 0
+            and (QR.Theme.green .. entry.here .. " in this zone|r")
+            or (QR.Theme.grey .. "none in this zone|r")))
+    end
+    if known < 100 then
+        list:Add(20).text:SetText(QR.Theme.orange .. (known == 0 and "No nodes saved yet. " or "Only a few nodes saved. ")
+            .. "Type /gathermate, click Import, then Import GatherMate2Data.|r")
+    end
+end
+
 function UI:DrawSetup()
     local list = self.setupList
     list:Clear()
@@ -700,6 +753,8 @@ function UI:Refresh()
     self.partyPage:SetShown(tab == "party")
     self.nearbyPage:SetShown(tab == "nearby")
     self.nearbyTab:SetEnabled(tab ~= "nearby")
+    self.gatherPage:SetShown(tab == "gather")
+    self.gatherTab:SetEnabled(tab ~= "gather")
     self.plansPage:SetShown(tab == "plans")
     self.setupPage:SetShown(tab == "setup")
     self.setupTab:SetEnabled(tab ~= "setup")
@@ -713,6 +768,8 @@ function UI:Refresh()
         -- A scan that finishes straight away has already redrawn the page.
         QR.Available:Update()
         self:DrawNearby()
+    elseif tab == "gather" then
+        self:DrawGather()
     elseif tab == "party" then
         self:DrawParty()
     elseif tab == "plans" then

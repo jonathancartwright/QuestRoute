@@ -16,11 +16,12 @@ Press Ctrl+M, type `/qr`, or click the minimap button. Ctrl+M replaces the game'
 - **Nearby quests.** Find quests in your zone you don't have yet, and go pick them up. Filters show profession, reputation, repeatable, holiday and low-level quests too.
 - **Waits for your party.** If someone hasn't finished a step, the route stays on it and tells you who. Skip to move on anyway.
 - **Party.** See who is missing a quest, share it with one click, and see what each person still needs.
+- **Gathering.** With GatherMate2, pick herbs, ore and more, and follow a route through the nodes in your zone, or to the closest one if there are none. `/qr gather`
 - **Plans.** Save routes, load them later, and send them to your group. Receivers can save their own route first and restore it afterwards. Friends without Party Quest Route can be sent the plan's quests instead.
 
 ## Install
 
-1. Download `PartyQuestRoute-0.9.4.zip` from the [latest release](https://github.com/jonathancartwright/QuestRoute/releases/latest). Don't use the green "Code" button: that folder has the wrong name for the game.
+1. Download `PartyQuestRoute-0.10.0.zip` from the [latest release](https://github.com/jonathancartwright/QuestRoute/releases/latest). Don't use the green "Code" button: that folder has the wrong name for the game.
 2. Unzip it into your WoW Forever addons folder, usually `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`. You should end up with `AddOns\PartyQuestRoute\PartyQuestRoute.toc`. If you have an older `QuestRoute` folder there, delete it.
 3. Install **QuestieDB** from CurseForge.
 4. Restart the game, then type `/qr`.

@@ -89,6 +89,10 @@ local function Point(map, x, y, who)
     return { map = map, x = x, y = y, continent = continent, wx = wx, wy = wy, who = who }
 end
 
+function Locations:Point(map, x, y, who)
+    return Point(map, x, y, who)
+end
+
 function Locations:Distance(a, b)
     if not a or not b then return 0 end
     if a.continent ~= b.continent then return OTHER_CONTINENT end

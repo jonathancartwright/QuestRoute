@@ -1,5 +1,9 @@
 # Change log
 
+## 0.10.0
+
+- New Gather tab (needs GatherMate2): pick herbs, ore, fishing spots or treasure, tick the ones you want, and follow a route through them in your zone. If your zone has none, it tells you where the closest one is and points you there.
+
 ## 0.9.4
 
 - Hide the on-screen navigator with the X on it, in Setup, or with `/qr arrow`.

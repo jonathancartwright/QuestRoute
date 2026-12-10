@@ -109,6 +109,8 @@ SlashCmdList.QUESTROUTE = function(input)
         QR.Nav:Resume()
     elseif input == "nearby" then
         QR.UI:Show("nearby")
+    elseif input == "gather" then
+        QR.UI:Show("gather")
     elseif input == "party" then
         QR.UI:Show("party")
     elseif input == "setup" or input == "settings" then

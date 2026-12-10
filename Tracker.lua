@@ -92,8 +92,39 @@ local function Describe(row, title, line)
     end)
 end
 
+-- While gathering, the list shows the next few nodes instead.
+function Tracker:DrawGathering(count)
+    local stops = QR.Gather:Stops()
+    if count == 0 or #stops == 0 then
+        if self.frame then self.frame:Hide() end
+        return
+    end
+    self.frame = self.frame or Create()
+    local frame = self.frame
+    for _, row in ipairs(self.rows) do row:Hide() end
+    frame.title:SetText("Gathering")
+    local me = QR.Locations:Player()
+    local used = math.min(count, #stops)
+    for i = 1, used do
+        local stop = stops[i]
+        local away = me and me.continent == stop.point.continent
+            and (math.floor(QR.Locations:Distance(me, stop.point)) .. " yd") or QR.Areas:Name(stop.point.map)
+        local row = Row(frame, i)
+        local text = i .. ". " .. stop.step.label .. "  " .. away
+        row.text:SetText(i == 1 and (QR.Theme.green .. "> " .. text .. "|r") or text)
+        row:SetScript("OnClick", i == 1 and function() QR.Gather:Skip() end or nil)
+        Describe(row, stop.step.label, i == 1 and "Click to skip this spot." or "Coming up.")
+        row:Show()
+    end
+    frame.main:SetText("Stop gathering")
+    frame.main:SetScript("OnClick", function() QR.Gather:Stop() end)
+    frame:SetHeight(24 + used * ROW + 32)
+    frame:Show()
+end
+
 function Tracker:Refresh()
     if not QR.char then return end
+    if QR.Gather:Active() then return self:DrawGathering(self:Count()) end
     local detour, paused = QR.char.detour, QR.char.paused
     local count = self:Count()
     -- A step held for the party is always shown, even with the list turned off.

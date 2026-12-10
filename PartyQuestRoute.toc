@@ -2,10 +2,10 @@
 ## Title: Party Quest Route
 ## Notes: Get your whole party through the zone without missing quests.
 ## Author: Jonathan
-## Version: 0.9.4
+## Version: 0.10.0
 ## X-License: GPL-3.0-or-later
 ## Category: Quests & Leveling
-## OptionalDeps: QuestieDB, ShortestPathForever, OpenMap
+## OptionalDeps: QuestieDB, ShortestPathForever, OpenMap, GatherMate2
 ## SavedVariables: QuestRouteDB
 ## SavedVariablesPerCharacter: QuestRouteCharDB
 ## IconTexture: Interface\AddOns\PartyQuestRoute\Art\Icon
@@ -25,5 +25,6 @@ Setup.lua
 Available.lua
 Tracker.lua
 Preview.lua
+Gather.lua
 UI.lua
 Minimap.lua
