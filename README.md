@@ -1,0 +1,64 @@
+# Quest Route
+
+Pick your quests, get a short route through them, and see where your party is on each one. For World of Warcraft: Forever.
+
+Type `/qr` or click the minimap button.
+
+## Features
+
+- **Plan your route.** Quests are grouped by zone, with a map preview. Quests that send you to another zone are marked.
+- **Fastest order.** Builds a short route, always with a turn-in after its objectives. Reorder it however you like.
+- **Navigation.** An arrow points to the current step and moves on as you finish. Numbered stops show on the world map.
+- **Party.** See who is missing a quest, share it with one click, and see what each person still needs.
+- **Plans.** Save routes, load them later, and send them to your group. Receivers can save their own route first and restore it afterwards.
+
+## Install
+
+1. Download `QuestRoute-0.4.1.zip` from the [latest release](https://github.com/jonathancartwright/QuestRoute/releases/latest). Don't use the green "Code" button: that folder has the wrong name for the game.
+2. Unzip it into your WoW Forever addons folder, usually `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`. You should end up with `AddOns\QuestRoute\QuestRoute.toc`.
+3. Install **QuestieDB** from CurseForge.
+4. Restart the game, then type `/qr`.
+
+## What you need
+
+**The minimum: Quest Route and QuestieDB.** That gives you route planning, the arrow, party quest progress and route sharing. Each person in your group installs both.
+
+| Addon | Needed? | What it provides |
+| --- | --- | --- |
+| Quest Route | Yes | Route planning, the arrow, party quest progress, saving and sharing routes |
+| QuestieDB | Yes | Where quest monsters, items and turn-ins are |
+| Shortest Path Forever | Optional | Travel directions using roads, flights and boats, in place of a straight line |
+| OpenMap | Optional | Your route drawn on its seamless, zoomable world map |
+| Queston Forever | Optional | Shows quest counts for friends who use Queston instead of Quest Route |
+
+Only want to share quest progress and routes? Quest Route alone does that, but without QuestieDB some steps will have no location.
+
+`/qr setup` shows which of these are installed and turned on.
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `/qr` | Open or close the window |
+| `/qr party` | Party quest progress |
+| `/qr plans` | Saved and shared routes |
+| `/qr setup` | Required addons and settings |
+| `/qr skip` | Move the current step to the end |
+| `/qr stop` | Stop navigating |
+| `/qr arrow` | Show or hide the arrow |
+| `/qr minimap` | Show or hide the minimap button |
+| `/qr reset` | Put windows back where they started |
+
+## Credits
+
+Quest Route works alongside these addons and includes none of their code or data:
+[QuestieDB](https://github.com/Questie/Questie) by the Questie team and contributors,
+[Shortest Path Forever](https://github.com/cjber/shortest-path-forever) by cjber,
+[OpenMap](https://github.com/openmap-world/openmap) by its contributors, and
+Queston Forever by hvnithecrevture / hwalflor.
+
+## License
+
+Copyright (C) 2026 Jonathan
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed without any warranty. See the `LICENSE` file.
