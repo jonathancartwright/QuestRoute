@@ -20,7 +20,7 @@ function Theme:Text(fontString, color)
     fontString:SetShadowOffset(0, 0)
 end
 
-local ART = "Interface\\AddOns\\QuestRoute\\Art\\"
+local ART = "Interface\\AddOns\\PartyQuestRoute\\Art\\"
 Theme.ICON = ART .. "Icon"
 Theme.LOGO = ART .. "Logo" -- larger, for headings
 Theme.PIN = ART .. "Pin" -- round, for the minimap button

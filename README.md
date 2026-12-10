@@ -1,10 +1,10 @@
-<p align="center"><img src=".github/banner.png" alt="Quest Route: get your whole party through the zone without missing quests" width="100%"></p>
+<p align="center"><img src=".github/banner.png" alt="Party Quest Route: get your whole party through the zone without missing quests" width="100%"></p>
 
-# Quest Route
+# Party Quest Route
 
 Pick your quests, get a short route through them, and see where your party is on each one. For World of Warcraft: Forever.
 
-Press Ctrl+M, type `/qr`, or click the minimap button. Ctrl+M replaces the game's music on/off key; change it under Options > Keybindings > Quest Route.
+Press Ctrl+M, type `/qr`, or click the minimap button. Ctrl+M replaces the game's music on/off key; change it under Options > Keybindings > Party Quest Route.
 
 ## Features
 
@@ -16,28 +16,28 @@ Press Ctrl+M, type `/qr`, or click the minimap button. Ctrl+M replaces the game'
 - **Nearby quests.** Find quests in your zone you don't have yet, and go pick them up. Filters show profession, reputation, repeatable, holiday and low-level quests too.
 - **Waits for your party.** If someone hasn't finished a step, the route stays on it and tells you who. Skip to move on anyway.
 - **Party.** See who is missing a quest, share it with one click, and see what each person still needs.
-- **Plans.** Save routes, load them later, and send them to your group. Receivers can save their own route first and restore it afterwards. Friends without Quest Route can be sent the plan's quests instead.
+- **Plans.** Save routes, load them later, and send them to your group. Receivers can save their own route first and restore it afterwards. Friends without Party Quest Route can be sent the plan's quests instead.
 
 ## Install
 
-1. Download `QuestRoute-0.9.1.zip` from the [latest release](https://github.com/jonathancartwright/QuestRoute/releases/latest). Don't use the green "Code" button: that folder has the wrong name for the game.
-2. Unzip it into your WoW Forever addons folder, usually `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`. You should end up with `AddOns\QuestRoute\QuestRoute.toc`.
+1. Download `PartyQuestRoute-0.9.2.zip` from the [latest release](https://github.com/jonathancartwright/QuestRoute/releases/latest). Don't use the green "Code" button: that folder has the wrong name for the game.
+2. Unzip it into your WoW Forever addons folder, usually `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`. You should end up with `AddOns\PartyQuestRoute\PartyQuestRoute.toc`. If you have an older `QuestRoute` folder there, delete it.
 3. Install **QuestieDB** from CurseForge.
 4. Restart the game, then type `/qr`.
 
 ## What you need
 
-**The minimum: Quest Route and QuestieDB.** That gives you route planning, the arrow, party quest progress and route sharing. Each person in your group installs both.
+**The minimum: Party Quest Route and QuestieDB.** That gives you route planning, the arrow, party quest progress and route sharing. Each person in your group installs both.
 
 | Addon | Needed? | What it provides |
 | --- | --- | --- |
-| Quest Route | Yes | Route planning, the arrow, party quest progress, saving and sharing routes |
+| Party Quest Route | Yes | Route planning, the arrow, party quest progress, saving and sharing routes |
 | QuestieDB | Yes | Where quest monsters, items and turn-ins are |
 | Shortest Path Forever | Optional | Travel directions using roads, flights and boats, in place of a straight line |
 | OpenMap | Optional | Your route drawn on its seamless, zoomable world map |
-| Queston Forever | Optional | Shows quest counts for friends who use Queston instead of Quest Route |
+| Queston Forever | Optional | Shows quest counts for friends who use Queston instead of Party Quest Route |
 
-Only want to share quest progress and routes? Quest Route alone does that, but without QuestieDB some steps will have no location.
+Only want to share quest progress and routes? Party Quest Route alone does that, but without QuestieDB some steps will have no location.
 
 `/qr setup` shows which of these are installed and turned on.
 
@@ -64,7 +64,7 @@ The paper, icons and banner were generated with Z-Image Turbo in ComfyUI.
 
 ## Credits
 
-Quest Route works alongside these addons and includes none of their code or data:
+Party Quest Route works alongside these addons and includes none of their code or data:
 [QuestieDB](https://github.com/Questie/Questie) by the Questie team and contributors,
 [Shortest Path Forever](https://github.com/cjber/shortest-path-forever) by cjber,
 [OpenMap](https://github.com/openmap-world/openmap) by its contributors, and

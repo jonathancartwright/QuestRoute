@@ -116,7 +116,7 @@ function UI:Create()
 
     local title = frame:CreateFontString(nil, "OVERLAY", "QuestTitleFont")
     title:SetPoint("TOP", 0, -18)
-    title:SetText("Quest Route")
+    title:SetText("Party Quest Route")
     QR.Theme:Text(title)
     local logo = frame:CreateTexture(nil, "ARTWORK")
     logo:SetTexture(QR.Theme.LOGO)
@@ -377,7 +377,7 @@ local function MemberText(questID, member)
     if state == "done" then return QR.Theme.grey .. "already completed it|r" end
     if state == "offline" then return QR.Theme.grey .. "offline|r" end
     if state == "ready" then return QR.Theme.green .. "ready to turn in|r" end
-    if state == "unknown" then return "on it (progress unknown - they need Quest Route)" end
+    if state == "unknown" then return "on it (progress unknown - they need Party Quest Route)" end
     local left = QR.Party:Remaining(questID, member.objectives)
     if #left == 0 then return "on it" end
     return QR.Theme.brick .. table.concat(left, ", ") .. "|r"
@@ -608,7 +608,7 @@ end
 function UI:DrawSetup()
     local list = self.setupList
     list:Clear()
-    Heading(list, "Addons Quest Route works with")
+    Heading(list, "Addons Party Quest Route works with")
     for _, addon in ipairs(QR.Setup.ADDONS) do
         local status, reason = QR.Setup:Status(addon.folder)
         local state
@@ -664,8 +664,8 @@ function UI:DrawSetup()
     end)
 
     local key = GetBindingKey and GetBindingKey("QUESTROUTE_TOGGLE")
-    list:Add(22).text:SetText("Key to open Quest Route: " .. (key
-        or "not set. Choose one in the game menu: Options > Keybindings > Quest Route."))
+    list:Add(22).text:SetText("Key to open Party Quest Route: " .. (key
+        or "not set. Choose one in the game menu: Options > Keybindings > Party Quest Route."))
 
     local steps = QR.Tracker:Count()
     local row = list:Add(26)
@@ -724,7 +724,7 @@ end
 -- Entry in the minimap's addon menu.
 if AddonCompartmentFrame and AddonCompartmentFrame.RegisterAddon then
     AddonCompartmentFrame:RegisterAddon({
-        text = "Quest Route",
+        text = "Party Quest Route",
         icon = QR.Theme.ICON,
         notCheckable = true,
         func = function() UI:Toggle() end,

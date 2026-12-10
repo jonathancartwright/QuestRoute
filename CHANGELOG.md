@@ -1,5 +1,10 @@
 # Change log
 
+## 0.9.2
+
+- New name: Party Quest Route. `/qr` still opens it.
+- The addon folder is now `PartyQuestRoute`. Delete the old `QuestRoute` folder. To keep your saved plans, rename `QuestRoute.lua` to `PartyQuestRoute.lua` in your `WTF` SavedVariables folders while the game is closed.
+
 ## 0.9.1
 
 Safety and smoothness, after a review of the code.

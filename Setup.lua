@@ -1,4 +1,4 @@
--- The addons Quest Route works with, and whether each is ready.
+-- The addons Party Quest Route works with, and whether each is ready.
 local _, QR = ...
 
 local Setup = {}
@@ -16,7 +16,7 @@ Setup.ADDONS = {
       without = "The route is drawn on the game's own map." },
     { folder = "QuestonForever", name = "Queston Forever",
       gives = "Quest counts from friends who use Queston.",
-      without = "Counts still come from friends who use Quest Route." },
+      without = "Counts still come from friends who use Party Quest Route." },
 }
 
 -- "on", "off" (installed but not ticked), "missing", or "failed" (ticked but didn't load).

@@ -1,5 +1,5 @@
 <Bindings>
-	<Binding name="QUESTROUTE_TOGGLE" category="Quest Route">
+	<Binding name="QUESTROUTE_TOGGLE" category="Party Quest Route">
 		QuestRoute_Toggle()
 	</Binding>
 </Bindings>

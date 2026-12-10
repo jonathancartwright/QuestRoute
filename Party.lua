@@ -1,5 +1,5 @@
 -- Party quest progress.
--- Each player running Quest Route tells the group what's in their log. Players
+-- Each player running Party Quest Route tells the group what's in their log. Players
 -- running Queston Forever send the same kind of message, so they're read too.
 -- For everyone else the game only says whether they're on a quest.
 local _, QR = ...
@@ -281,7 +281,7 @@ function Party:Overview()
     return quests, members
 end
 
--- Online group members who can't receive a plan, because they don't run Quest Route.
+-- Online group members who can't receive a plan, because they don't run Party Quest Route.
 function Party:WithoutRoute()
     local list = {}
     for _, member in ipairs(self:Members()) do

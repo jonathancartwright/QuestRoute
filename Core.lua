@@ -1,4 +1,4 @@
--- Quest Route: shared namespace, events, saved settings and slash command.
+-- Party Quest Route: shared namespace, events, saved settings and slash command.
 local ADDON, QR = ...
 
 QR.handlers = {}
@@ -21,7 +21,7 @@ events:SetScript("OnEvent", function(_, event, ...)
 end)
 
 function QR:Print(message)
-    print("|cff33ccffQuest Route:|r " .. message)
+    print("|cff33ccffParty Quest Route:|r " .. message)
 end
 
 -- Runs fn once, `delay` seconds from now, however many times it was asked for meanwhile.
@@ -70,7 +70,7 @@ QR:On("QUEST_REMOVED", LogChanged)
 QR:On("QUEST_TURNED_IN", LogChanged)
 
 -- The key binding in Bindings.xml. Players choose the key in the game's options.
-BINDING_NAME_QUESTROUTE_TOGGLE = "Open or close Quest Route"
+BINDING_NAME_QUESTROUTE_TOGGLE = "Open or close Party Quest Route"
 function QuestRoute_Toggle()
     QR.UI:Toggle()
 end
@@ -84,7 +84,7 @@ local function DefaultKey()
     if GetBindingKey("QUESTROUTE_TOGGLE") then return end
     local current = GetBindingAction("CTRL-M")
     if current and current ~= "" and current ~= "TOGGLEMUSIC" then
-        QR:Print("Ctrl+M is already in use. Pick a key in Options > Keybindings > Quest Route.")
+        QR:Print("Ctrl+M is already in use. Pick a key in Options > Keybindings > Party Quest Route.")
     elseif SetBinding("CTRL-M", "QUESTROUTE_TOGGLE") then
         local save = SaveBindings or AttemptToSaveBindings
         if save then save(GetCurrentBindingSet()) end

@@ -78,7 +78,7 @@ local function Hold(order, byKey)
                 holds[key] = { questID = questID, objective = objective, label = label }
                 local warning = "not everyone has finished " .. label .. ": " .. table.concat(behind, ", ")
                 QR:Print(warning .. ". Waiting for them (Skip to move on).")
-                if UIErrorsFrame then UIErrorsFrame:AddMessage("Quest Route: " .. warning, 1, 0.6, 0.1) end
+                if UIErrorsFrame then UIErrorsFrame:AddMessage("Party Quest Route: " .. warning, 1, 0.6, 0.1) end
             end
         end
     end

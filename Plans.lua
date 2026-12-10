@@ -132,12 +132,12 @@ function Plans:Share(plan)
 end
 
 ---------------------------------------------------------------------------
--- For friends without Quest Route: share the plan's quests through the game.
+-- For friends without Party Quest Route: share the plan's quests through the game.
 ---------------------------------------------------------------------------
 
 -- The game shows them one offer at a time, so each is sent with its own click.
 StaticPopupDialogs.QUESTROUTE_SHARE_QUEST = {
-    text = "%s can't receive the plan without Quest Route, but you can share its quests.\n\n%s",
+    text = "%s can't receive the plan without Party Quest Route, but you can share its quests.\n\n%s",
     button1 = "Share it",
     button2 = "Stop",
     button3 = "Skip",
