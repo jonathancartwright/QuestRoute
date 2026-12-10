@@ -186,6 +186,28 @@ function Locations:TurnIn(questID)
     return cache[key].points
 end
 
+function Locations:QuestField(questID, field)
+    return Get("Quest", questID, field)
+end
+
+function Locations:AllQuests()
+    local lib = DB()
+    local ok, ids = pcall(function() return lib.Quest.GetAllIds() end)
+    if ok then return ids end
+end
+
+-- Where the people and things that offer a quest are.
+function Locations:Starters(questID)
+    local key = questID .. ":start"
+    if cache[key] then return cache[key].points end
+    local points = {}
+    local starters = Get("Quest", questID, "startedBy") or {}
+    for _, id in ipairs(starters[1] or {}) do AddEntity(points, "Npc", id) end
+    for _, id in ipairs(starters[2] or {}) do AddEntity(points, "Object", id) end
+    cache[key] = { points = Cluster(points) }
+    return cache[key].points
+end
+
 ---------------------------------------------------------------------------
 -- Objectives
 ---------------------------------------------------------------------------

@@ -1,5 +1,16 @@
 # Change log
 
+## 0.6.0
+
+- Nearby tab: tick boxes to also show profession, reputation, repeatable, holiday and low-level quests.
+- Preview map: scroll to zoom, drag to move, click a zone on a continent map to open it, right-click to go back.
+
+## 0.5.0
+
+- On-screen list of your next steps. Choose how many in Setup. Click one to do it now.
+- Pause your route and resume it later.
+- Nearby tab: finished quests ready to turn in, and quests in your zone you don't have yet. Go takes you there, and your route carries on afterwards.
+
 ## 0.4.1
 
 - Easier to read: lighter background, darker text and a larger font.

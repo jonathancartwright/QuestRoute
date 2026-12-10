@@ -6,15 +6,18 @@ Type `/qr` or click the minimap button.
 
 ## Features
 
-- **Plan your route.** Quests are grouped by zone, with a map preview. Quests that send you to another zone are marked.
+- **Plan your route.** Quests are grouped by zone, with a map preview you can zoom and drag. Quests that send you to another zone are marked.
 - **Fastest order.** Builds a short route, always with a turn-in after its objectives. Reorder it however you like.
 - **Navigation.** An arrow points to the current step and moves on as you finish. Numbered stops show on the world map.
+- **Next steps on screen.** A small list of what's coming up, with as many steps as you like.
+- **Pause and side trips.** Pause the route, or take a quick detour and have the route carry on afterwards.
+- **Nearby quests.** Find quests in your zone you don't have yet, and go pick them up. Filters show profession, reputation, repeatable, holiday and low-level quests too.
 - **Party.** See who is missing a quest, share it with one click, and see what each person still needs.
 - **Plans.** Save routes, load them later, and send them to your group. Receivers can save their own route first and restore it afterwards.
 
 ## Install
 
-1. Download `QuestRoute-0.4.1.zip` from the [latest release](https://github.com/jonathancartwright/QuestRoute/releases/latest). Don't use the green "Code" button: that folder has the wrong name for the game.
+1. Download `QuestRoute-0.6.0.zip` from the [latest release](https://github.com/jonathancartwright/QuestRoute/releases/latest). Don't use the green "Code" button: that folder has the wrong name for the game.
 2. Unzip it into your WoW Forever addons folder, usually `C:\Program Files (x86)\World of Warcraft\_forever_\Interface\AddOns`. You should end up with `AddOns\QuestRoute\QuestRoute.toc`.
 3. Install **QuestieDB** from CurseForge.
 4. Restart the game, then type `/qr`.
@@ -40,6 +43,9 @@ Only want to share quest progress and routes? Quest Route alone does that, but w
 | Command | Does |
 | --- | --- |
 | `/qr` | Open or close the window |
+| `/qr pause` | Pause the route |
+| `/qr resume` | Carry on |
+| `/qr nearby` | Quests you can turn in or pick up here |
 | `/qr party` | Party quest progress |
 | `/qr plans` | Saved and shared routes |
 | `/qr setup` | Required addons and settings |

@@ -2,7 +2,7 @@
 ## Title: Quest Route
 ## Notes: Pick your quests, get the quickest route, and see where your party is on each one.
 ## Author: Jonathan
-## Version: 0.4.1
+## Version: 0.6.0
 ## X-License: GPL-3.0-or-later
 ## Category: Quests & Leveling
 ## OptionalDeps: QuestieDB, ShortestPathForever, OpenMap
@@ -22,6 +22,8 @@ Map.lua
 Plans.lua
 Handoff.lua
 Setup.lua
+Available.lua
+Tracker.lua
 Preview.lua
 UI.lua
 Minimap.lua

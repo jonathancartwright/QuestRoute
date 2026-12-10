@@ -1,4 +1,4 @@
--- The window: "My Route" (pick quests, order them), "Party", "Plans" and "Setup".
+-- The window: "My Route" (pick quests, order them), "Nearby", "Party", "Plans" and "Setup".
 local _, QR = ...
 
 local UI = { tab = "route" }
@@ -124,8 +124,10 @@ function UI:Create()
 
     self.routeTab = Button(frame, "My Route", 100, function() UI:Show("route") end)
     self.routeTab:SetPoint("TOPLEFT", 16, -38)
+    self.nearbyTab = Button(frame, "Nearby", 100, function() UI:Show("nearby") end)
+    self.nearbyTab:SetPoint("LEFT", self.routeTab, "RIGHT", 4, 0)
     self.partyTab = Button(frame, "Party", 100, function() UI:Show("party") end)
-    self.partyTab:SetPoint("LEFT", self.routeTab, "RIGHT", 4, 0)
+    self.partyTab:SetPoint("LEFT", self.nearbyTab, "RIGHT", 4, 0)
     self.plansTab = Button(frame, "Plans", 100, function() UI:Show("plans") end)
     self.plansTab:SetPoint("LEFT", self.partyTab, "RIGHT", 4, 0)
     self.setupTab = Button(frame, "Setup", 100, function() UI:Show("setup") end)
@@ -147,18 +149,44 @@ function UI:Create()
     self.stepList = List(route, 354, 292, 90, 46)
     QR.Preview:Create(route, 684, 90)
 
-    local best = Button(route, "Fastest order", 120, function() QR.Route:Optimize() end)
+    local best = Button(route, "Fastest order", 106, function() QR.Route:Optimize() end)
     best:SetPoint("BOTTOMLEFT", 354, 16)
-    self.go = Button(route, "Start", 90, function()
+    self.go = Button(route, "Start", 60, function()
         if QR.Nav:Active() then QR.Nav:Stop() else QR.Nav:Start() end
     end)
-    self.go:SetPoint("LEFT", best, "RIGHT", 6, 0)
-    local skip = Button(route, "Skip step", 90, function() QR.Route:Skip() end)
-    skip:SetPoint("LEFT", self.go, "RIGHT", 6, 0)
+    self.go:SetPoint("LEFT", best, "RIGHT", 4, 0)
+    self.pause = Button(route, "Pause", 70, function()
+        if QR.char.paused then QR.Nav:Resume() else QR.Nav:Pause() end
+    end)
+    self.pause:SetPoint("LEFT", self.go, "RIGHT", 4, 0)
+    local skip = Button(route, "Skip", 50, function() QR.Route:Skip() end)
+    skip:SetPoint("LEFT", self.pause, "RIGHT", 4, 0)
     local all = Button(route, "All", 60, function() UI:PickAll(true) end)
     all:SetPoint("BOTTOMLEFT", 16, 16)
     local none = Button(route, "None", 60, function() UI:PickAll(false) end)
     none:SetPoint("LEFT", all, "RIGHT", 6, 0)
+
+    -- Nearby page
+    local nearby = CreateFrame("Frame", nil, frame)
+    nearby:SetAllPoints()
+    self.nearbyPage = nearby
+    local also = nearby:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    also:SetPoint("TOPLEFT", 18, -76)
+    also:SetText("Also show:")
+    QR.Theme:Text(also, QR.Theme.BRICK)
+    self.filters = {}
+    for i, filter in ipairs(QR.Available.FILTERS) do
+        local box = CreateFrame("CheckButton", nil, nearby, "UICheckButtonTemplate")
+        box:SetSize(22, 22)
+        box:SetPoint("TOPLEFT", 100 + (i - 1) * 130, -71)
+        box:SetScript("OnClick", function() QR.Available:Toggle(filter.key) end)
+        local text = box:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        text:SetPoint("LEFT", box, "RIGHT", 2, 0)
+        text:SetText(filter.label)
+        QR.Theme:Text(text)
+        self.filters[filter.key] = box
+    end
+    self.nearbyList = List(nearby, 16, WIDTH - 52, 100, 16)
 
     -- Party page
     local party = CreateFrame("Frame", nil, frame)
@@ -492,6 +520,77 @@ local function Heading(list, text)
     list:Add(24).text:SetText(QR.Theme.brick .. text .. "|r")
 end
 
+---------------------------------------------------------------------------
+-- Nearby page
+---------------------------------------------------------------------------
+
+local function Yards(distance)
+    return QR.Theme.grey .. math.floor(distance) .. " yd|r"
+end
+
+function UI:DrawNearby()
+    local list = self.nearbyList
+    list:Clear()
+    for key, box in pairs(self.filters) do box:SetChecked(QR.Available:Showing(key)) end
+
+    -- Finished quests, whether or not they're in the route.
+    local here, ready = QR.Locations:Player(), {}
+    for _, questID in ipairs(QR.Quests.order) do
+        local quest = QR.Quests.log[questID]
+        if quest.complete then
+            local point, distance = QR.Route:Nearest({ points = QR.Locations:TurnIn(questID) }, here)
+            if point then ready[#ready + 1] = { quest = quest, point = point, distance = distance } end
+        end
+    end
+    table.sort(ready, function(a, b) return a.distance < b.distance end)
+    Heading(list, "Ready to turn in")
+    for _, entry in ipairs(ready) do
+        local row = list:Add(26)
+        row.text:SetWidth(list.width - 110)
+        row.text:SetText(entry.quest.title .. "  -  " .. (entry.point.who and (entry.point.who .. ", ") or "")
+            .. Yards(entry.distance))
+        RowButton(row, "Go", function()
+            QR.Nav:Detour({ kind = "turnin", questID = entry.quest.id, key = entry.quest.id .. ":turnin",
+                label = "Turn in " .. entry.quest.title })
+        end)
+    end
+    if #ready == 0 then list:Add().text:SetText("Nothing is ready yet.") end
+
+    list:Add(10).text:SetText("")
+    Heading(list, "Quests here that you don't have")
+    if not QR.Locations:Available() then
+        list:Add().text:SetText(QR.Theme.red .. "Enable the QuestieDB addon to find quests.|r")
+        return
+    end
+    local found = QR.Available
+    if found.scanning then
+        list:Add().text:SetText("Looking around...")
+        return
+    end
+    local shown = found:Shown()
+    for _, entry in ipairs(shown) do
+        local row = list:Add(26)
+        row.text:SetWidth(list.width - 110)
+        local tags = {}
+        for _, kind in ipairs(entry.kinds) do
+            for _, filter in ipairs(found.FILTERS) do
+                if filter.key == kind then tags[#tags + 1] = filter.tag end
+            end
+        end
+        row.text:SetText("[" .. entry.level .. "] " .. entry.title .. "  -  "
+            .. (entry.who and (entry.who .. ", ") or "") .. Yards(entry.distance)
+            .. (#tags > 0 and ("  " .. QR.Theme.orange .. "(" .. table.concat(tags, ", ") .. ")|r") or ""))
+        RowButton(row, "Go", function() found:Go(entry) end)
+    end
+    if #shown == 0 then
+        list:Add().text:SetText(#found.list == 0 and "None found for your level in this zone."
+            or "Nothing matches. Tick more under \"Also show\".")
+    else
+        list:Add(20).text:SetText(QR.Theme.grey .. "Go takes you to the quest giver. Accept it and it joins your route.|r")
+        list:Add(20).text:SetText(QR.Theme.grey .. "Tagged quests may need a skill, reputation or event you don't have.|r")
+    end
+end
+
 local function Setting(list, label, shown, onClick)
     local row = list:Add(24)
     Checkbox(row, 4, shown, onClick)
@@ -549,13 +648,35 @@ function UI:DrawSetup()
         QR.MinimapButton:Toggle()
         UI:Refresh()
     end)
+
+    local steps = QR.Tracker:Count()
+    local row = list:Add(26)
+    row.text:SetWidth(330)
+    row.text:SetText("Next steps shown on screen: " .. (steps == 0 and "off" or steps))
+    row.actions = row.actions or {}
+    for i, change in ipairs({ { "-", -1 }, { "+", 1 } }) do
+        local button = row.actions[i]
+        if not button then
+            button = Button(row, "", 30)
+            row.actions[i] = button
+        end
+        button:SetSize(30, 22)
+        button:SetText(change[1])
+        button:SetScript("OnClick", function() QR.Tracker:SetCount(QR.Tracker:Count() + change[2]) end)
+        button:ClearAllPoints()
+        button:SetPoint("LEFT", row, "LEFT", 340 + (i - 1) * 36, 0)
+        button:Show()
+    end
 end
 
 function UI:Refresh()
+    QR.Tracker:Refresh()
     if not self.frame or not self.frame:IsShown() then return end
     local tab = self.tab
     self.routePage:SetShown(tab == "route")
     self.partyPage:SetShown(tab == "party")
+    self.nearbyPage:SetShown(tab == "nearby")
+    self.nearbyTab:SetEnabled(tab ~= "nearby")
     self.plansPage:SetShown(tab == "plans")
     self.setupPage:SetShown(tab == "setup")
     self.setupTab:SetEnabled(tab ~= "setup")
@@ -563,7 +684,13 @@ function UI:Refresh()
     self.partyTab:SetEnabled(tab ~= "party")
     self.plansTab:SetEnabled(tab ~= "plans")
     self.go:SetText(QR.Nav:Active() and "Stop" or "Start")
-    if tab == "party" then
+    self.pause:SetText(QR.char.paused and "Resume" or "Pause")
+    self.pause:SetEnabled(QR.Nav:Active() and true or false)
+    if tab == "nearby" then
+        -- A scan that finishes straight away has already redrawn the page.
+        QR.Available:Update()
+        self:DrawNearby()
+    elseif tab == "party" then
         self:DrawParty()
     elseif tab == "plans" then
         self:DrawPlans()

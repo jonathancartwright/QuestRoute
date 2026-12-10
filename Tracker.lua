@@ -1,0 +1,151 @@
+-- A small on-screen list of the next few steps, with pause and side trips.
+local _, QR = ...
+
+local Tracker = { rows = {} }
+QR.Tracker = Tracker
+
+local WIDTH = 250
+local ROW = 18
+local MOST = 10
+
+function Tracker:Count()
+    return QR.db.trackerSteps or 4
+end
+
+function Tracker:SetCount(count)
+    QR.db.trackerSteps = math.max(0, math.min(MOST, count))
+    QR.UI:Refresh()
+end
+
+local function Create()
+    local frame = CreateFrame("Frame", "QuestRouteTracker", UIParent)
+    frame:SetWidth(WIDTH)
+    local saved = QR.db.tracker
+    if saved then
+        frame:SetPoint(saved[1], UIParent, saved[2], saved[3], saved[4])
+    else
+        frame:SetPoint("RIGHT", UIParent, "RIGHT", -40, 60)
+    end
+    frame:SetMovable(true)
+    frame:EnableMouse(true)
+    frame:SetClampedToScreen(true)
+    frame:RegisterForDrag("LeftButton")
+    frame:SetScript("OnDragStart", frame.StartMoving)
+    frame:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        -- Anchored by the top, so the list grows downwards.
+        local left, top = self:GetLeft(), self:GetTop()
+        if left and top then
+            self:ClearAllPoints()
+            self:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
+        end
+        local point, _, relative, x, y = self:GetPoint()
+        QR.db.tracker = { point, relative, x, y }
+    end)
+
+    local back = frame:CreateTexture(nil, "BACKGROUND")
+    back:SetAllPoints()
+    back:SetColorTexture(0, 0, 0, 0.65)
+
+    frame.title = frame:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    frame.title:SetPoint("TOPLEFT", 8, -7)
+
+    frame.main = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+    frame.main:SetSize(112, 20)
+    frame.main:SetPoint("BOTTOMLEFT", 8, 6)
+    frame.nearby = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+    frame.nearby:SetSize(112, 20)
+    frame.nearby:SetPoint("BOTTOMRIGHT", -8, 6)
+    frame.nearby:SetText("Nearby quests")
+    frame.nearby:SetScript("OnClick", function() QR.UI:Show("nearby") end)
+    return frame
+end
+
+local function Row(frame, i)
+    local row = Tracker.rows[i]
+    if not row then
+        row = CreateFrame("Button", nil, frame)
+        row:SetSize(WIDTH - 16, ROW)
+        row:SetPoint("TOPLEFT", 8, -24 - (i - 1) * ROW)
+        row.text = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        row.text:SetPoint("LEFT")
+        row.text:SetWidth(WIDTH - 16)
+        row.text:SetJustifyH("LEFT")
+        row.text:SetWordWrap(false)
+        local wash = row:CreateTexture(nil, "HIGHLIGHT")
+        wash:SetAllPoints()
+        wash:SetColorTexture(1, 1, 1, 0.12)
+        row:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        Tracker.rows[i] = row
+    end
+    return row
+end
+
+local function Describe(row, title, line)
+    row:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:SetText(title, 1, 0.82, 0, 1, true)
+        GameTooltip:AddLine(line, 1, 1, 1, true)
+        GameTooltip:Show()
+    end)
+end
+
+function Tracker:Refresh()
+    if not QR.char then return end
+    local detour, paused = QR.char.detour, QR.char.paused
+    local count = self:Count()
+    if count == 0 or not (QR.Nav:Active() or detour) then
+        if self.frame then self.frame:Hide() end
+        return
+    end
+    self.frame = self.frame or Create()
+    local frame = self.frame
+
+    for _, row in ipairs(self.rows) do row:Hide() end
+    local used = 0
+    local function Add(text, onClick, title, line)
+        used = used + 1
+        local row = Row(frame, used)
+        row.text:SetText(text)
+        row:SetScript("OnClick", onClick)
+        Describe(row, title, line)
+        row:Show()
+    end
+
+    if detour then
+        frame.title:SetText("Side trip")
+        Add("|cffffd100> " .. detour.label .. "|r", nil, detour.label,
+            "Your route carries on when this is done.")
+    elseif paused then
+        frame.title:SetText("Route paused")
+    else
+        frame.title:SetText("Next steps")
+    end
+
+    for i = 1, math.min(count, #QR.Route.steps) do
+        local step = QR.Route.steps[i]
+        local text = i .. ". " .. step.label .. (step.count and ("  " .. step.count) or "")
+        if detour or paused then
+            text = "|cff999999" .. text .. "|r"
+        elseif i == 1 then
+            text = "|cff40ff40" .. text .. "|r"
+        end
+        Add(text, function()
+            QR.Nav:Detour({ kind = "step", questID = step.questID, key = step.key, label = step.label })
+        end, step.label, "Click to do this one now. Your route's order stays as it is.")
+    end
+
+    if detour then
+        frame.main:SetText(QR.Nav:Active() and not paused and "Back to route" or "End side trip")
+        frame.main:SetScript("OnClick", function() QR.Nav:EndDetour() end)
+    elseif paused then
+        frame.main:SetText("Resume")
+        frame.main:SetScript("OnClick", function() QR.Nav:Resume() end)
+    else
+        frame.main:SetText("Pause")
+        frame.main:SetScript("OnClick", function() QR.Nav:Pause() end)
+    end
+
+    frame:SetHeight(24 + used * ROW + 32)
+    frame:Show()
+end

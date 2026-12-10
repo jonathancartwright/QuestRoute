@@ -49,6 +49,7 @@ QR:On("PLAYER_LOGIN", function()
     QR.Quests:Refresh()
     QR.Route:Rebuild()
     QR.Nav:Update(true)
+    QR.Tracker:Refresh()
     QR.Party:Hello()
     QR:Print("type |cffffff00/qr|r to plan your route.")
 end)
@@ -76,6 +77,12 @@ SlashCmdList.QUESTROUTE = function(input)
         QR.Nav:Stop()
     elseif input == "next" or input == "skip" then
         QR.Route:Skip()
+    elseif input == "pause" then
+        QR.Nav:Pause()
+    elseif input == "resume" then
+        QR.Nav:Resume()
+    elseif input == "nearby" then
+        QR.UI:Show("nearby")
     elseif input == "party" then
         QR.UI:Show("party")
     elseif input == "setup" or input == "settings" then
@@ -89,7 +96,7 @@ SlashCmdList.QUESTROUTE = function(input)
         if QR.Nav:Active() then QR.Nav:ShowArrow() end
         QR:Print(QR.db.hideArrow and "arrow hidden." or "arrow shown.")
     elseif input == "reset" then
-        QR.db.window, QR.db.arrow, QR.db.minimapAngle = nil, nil, nil
+        QR.db.window, QR.db.arrow, QR.db.tracker, QR.db.minimapAngle = nil, nil, nil, nil
         ReloadUI()
     else
         QR.UI:Toggle()

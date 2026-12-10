@@ -62,8 +62,9 @@ end
 -- Re-aims after the itinerary changes. The chosen spot stays put while the current
 -- step is the same, so the arrow doesn't flip between two spawn areas.
 function Nav:Update(force)
+    if QR.char and QR.char.detour then return self:UpdateDetour(force) end
     -- An empty quest log means it hasn't loaded yet, not that everything is done.
-    if not self:Active() or #QR.Quests.order == 0 then return end
+    if not self:Active() or QR.char.paused or #QR.Quests.order == 0 then return end
     local stops = self:Stops()
     local first = stops[1]
     if not first then
@@ -98,21 +99,128 @@ function Nav:Start()
         return
     end
     QR.char.navigating = true
+    QR.char.paused, QR.char.detour = nil, nil
     self.sent = nil -- the player asked, so take Shortest Path over
     self:Update(true)
     QR.UI:Refresh()
 end
 
 function Nav:Stop()
-    if QR.char then QR.char.navigating = false end
+    if QR.char then QR.char.navigating, QR.char.paused, QR.char.detour = false, nil, nil end
     self.target, self.signature, self.sent = nil, nil, nil
     CancelSPF()
     if self.arrow then self.arrow:Hide() end
     if QR.UI then QR.UI:Refresh() end
 end
 
+---------------------------------------------------------------------------
+-- Pause and side trips
+---------------------------------------------------------------------------
+
+-- Stops pointing anywhere, without forgetting the route.
+local function Quiet()
+    Nav.target, Nav.signature, Nav.sent = nil, nil, nil
+    CancelSPF()
+    if Nav.arrow then Nav.arrow:Hide() end
+end
+
+function Nav:Pause()
+    if not self:Active() then
+        QR:Print("there's no route running.")
+        return
+    end
+    QR.char.paused, QR.char.detour = true, nil
+    Quiet()
+    QR:Print("route paused. Click Resume, or type /qr resume.")
+    QR.UI:Refresh()
+end
+
+function Nav:Resume()
+    if not self:Active() then return self:Start() end
+    QR.char.paused, QR.char.detour = nil, nil
+    Quiet()
+    self:Update(true)
+    QR.UI:Refresh()
+end
+
+-- A one-off trip ({ kind = "accept" | "turnin" | "step", questID, key, label }).
+-- The route waits, and carries on once the trip is done.
+function Nav:Detour(detour)
+    Quiet()
+    QR.char.detour = detour
+    QR:Print("side trip: " .. detour.label .. ".")
+    self:UpdateDetour(true)
+    QR.UI:Refresh()
+end
+
+function Nav:EndDetour()
+    QR.char.detour = nil
+    Quiet()
+    self:Update(true) -- does nothing if the route is paused or not running
+    QR.UI:Refresh()
+end
+
+local function DetourDone(detour)
+    local id = detour.questID
+    local entry = QR.Quests.log[id]
+    if detour.kind == "accept" then return entry ~= nil end
+    if not entry then
+        -- Gone from the log: handed in or dropped. An empty log may just not have loaded.
+        return #QR.Quests.order > 0
+            or (C_QuestLog.IsQuestFlaggedCompleted and C_QuestLog.IsQuestFlaggedCompleted(id)) or false
+    end
+    local objective = detour.kind == "step" and tonumber(detour.key:match(":(%d+)$"))
+    if objective then
+        return entry.complete or (entry.objectives[objective] and entry.objectives[objective].finished) or false
+    end
+    return false
+end
+
+local function DetourPoints(detour)
+    if detour.kind == "accept" then return QR.Locations:Starters(detour.questID) end
+    local entry = QR.Quests.log[detour.questID]
+    if detour.kind == "step" and entry then
+        for _, step in ipairs(QR.Route:StepsFor(entry)) do
+            if step.key == detour.key then return step.points end
+        end
+    end
+    return QR.Locations:TurnIn(detour.questID)
+end
+
+function Nav:UpdateDetour(force)
+    local detour = QR.char.detour
+    if DetourDone(detour) then
+        if detour.kind == "accept" then
+            QR.char.picked[detour.questID] = true
+            QR.Route:Rebuild()
+            QR:Print("added " .. QR.Quests:Title(detour.questID) .. " to your route.")
+        else
+            QR:Print("side trip done.")
+        end
+        return self:EndDetour()
+    end
+    if not force and self.target and self.target.step.key == detour.key then return end
+    local points = DetourPoints(detour)
+    local point = QR.Route:Nearest({ points = points }, QR.Locations:Player())
+    if not point then
+        -- A quest log that hasn't loaded yet isn't a reason to give up.
+        if detour.kind ~= "accept" and not QR.Quests.log[detour.questID] then return end
+        QR:Print("no map location is known for that.")
+        return self:EndDetour()
+    end
+    local step = { key = detour.key, questID = detour.questID, label = detour.label, points = points }
+    self.target = { step = step, point = point }
+    if InCombatLockdown() then
+        self.signature = nil
+    else
+        self.signature = "side:" .. detour.key
+        SendToSPF({ self.target })
+    end
+    self:ShowArrow()
+end
+
 QR:On("PLAYER_REGEN_ENABLED", function()
-    if Nav:Active() and not Nav.signature then Nav:Update(true) end
+    if not Nav.signature then Nav:Update(true) end
 end)
 QR:On("ZONE_CHANGED_NEW_AREA", function()
     C_Timer.After(2, function() Nav:Update(true) end)
@@ -142,12 +250,13 @@ local function CreateArrow()
         QR.db.arrow = { point, relative, x, y }
     end)
     frame:SetScript("OnMouseUp", function(_, button)
-        if button == "RightButton" then QR.Route:Skip() end
+        if button ~= "RightButton" then return end
+        if QR.char.detour then Nav:EndDetour() else QR.Route:Skip() end
     end)
     frame:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
         GameTooltip:SetText("Quest Route")
-        GameTooltip:AddLine("Drag to move. Right-click to skip this step.", 1, 1, 1)
+        GameTooltip:AddLine("Drag to move. Right-click to skip this step or end a side trip.", 1, 1, 1)
         GameTooltip:Show()
     end)
     frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
