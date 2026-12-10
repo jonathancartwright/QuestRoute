@@ -304,6 +304,14 @@ local function CreateArrow()
     frame.detail = frame:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     frame.detail:SetPoint("TOP", frame.label, "BOTTOM", 0, -2)
 
+    frame.close = CreateFrame("Button", nil, frame, "UIPanelCloseButton")
+    frame.close:SetSize(22, 22)
+    frame.close:SetPoint("TOP", 42, 0)
+    frame.close:SetScript("OnClick", function()
+        Nav:SetArrowShown(false)
+        QR:Print("navigator hidden. Turn it back on in Setup, or type /qr arrow.")
+    end)
+
     local elapsed = 0
     frame:SetScript("OnUpdate", function(_, delta)
         elapsed = elapsed + delta
@@ -319,10 +327,6 @@ function Nav:DrawArrow()
     if not target then return end
     local step, point = target.step, target.point
     arrow.label:SetText(step.label .. (step.count and ("  " .. step.count) or ""))
-
-    if step.held then
-        arrow.label:SetText("Waiting: " .. step.label)
-    end
     local me = QR.Locations:Player()
     if not me or me.continent ~= point.continent then
         arrow.texture:Hide()
@@ -333,9 +337,6 @@ function Nav:DrawArrow()
     local distance = QR.Locations:Distance(me, point)
     local who = point.who and (point.who .. " - ") or ""
     arrow.detail:SetText(who .. (distance <= ARRIVED and "you're here" or (math.floor(distance) .. " yd")))
-    if step.held then
-        arrow.detail:SetText("For " .. step.waiting .. " - right-click to move on")
-    end
 
     local facing = GetPlayerFacing()
     if facing then
@@ -354,6 +355,16 @@ function Nav:DrawArrow()
         target.point = nearest
         self:Update(true)
     end
+end
+
+function Nav:SetArrowShown(shown)
+    QR.db.hideArrow = not shown or nil
+    if not shown then
+        if self.arrow then self.arrow:Hide() end
+    elseif self.target then
+        self:ShowArrow()
+    end
+    QR.UI:Refresh()
 end
 
 function Nav:ShowArrow()

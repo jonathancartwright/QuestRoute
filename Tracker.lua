@@ -96,7 +96,10 @@ function Tracker:Refresh()
     if not QR.char then return end
     local detour, paused = QR.char.detour, QR.char.paused
     local count = self:Count()
-    if count == 0 or not (QR.Nav:Active() or detour) then
+    -- A step held for the party is always shown, even with the list turned off.
+    local held = false
+    for _, step in ipairs(QR.Route.steps) do held = held or step.held end
+    if (count == 0 and not held) or not (QR.Nav:Active() or detour) then
         if self.frame then self.frame:Hide() end
         return
     end
@@ -121,29 +124,30 @@ function Tracker:Refresh()
     elseif paused then
         frame.title:SetText("Route paused")
     else
-        frame.title:SetText("Next steps")
+        frame.title:SetText(count == 0 and "Party reminder" or "Next steps")
     end
 
-    for i = 1, math.min(count, #QR.Route.steps) do
-        local step = QR.Route.steps[i]
-        local text = i .. ". " .. step.label .. (step.count and ("  " .. step.count) or "")
-        if step.held then
-            text = QR.Theme.red .. "! " .. text .. "|r"
-        elseif detour or paused then
-            text = QR.Theme.grey .. text .. "|r"
-        elseif i == 1 then
-            text = QR.Theme.green .. "> " .. text .. "|r"
-        end
-        if step.held then
-            local function MoveOn() QR.Route:MoveOn(step.key) end
-            local why = "Not everyone has finished: " .. step.waiting .. ". Click to move on anyway."
-            Add(text, MoveOn, step.label, why)
-            Add(QR.Theme.red .. "   Waiting for " .. step.waiting .. "|r", MoveOn, step.label, why)
-            Add(QR.Theme.brick .. "   Click here to move on|r", MoveOn, step.label, why)
-        else
-            Add(text, function()
-                QR.Nav:Detour({ kind = "step", questID = step.questID, key = step.key, label = step.label })
-            end, step.label, "Click to do this one now. Your route's order stays as it is.")
+    for i, step in ipairs(QR.Route.steps) do
+        if i <= count or step.held then
+            local text = i .. ". " .. step.label .. (step.count and ("  " .. step.count) or "")
+            if step.held then
+                text = QR.Theme.red .. "! " .. text .. "|r"
+            elseif detour or paused then
+                text = QR.Theme.grey .. text .. "|r"
+            elseif i == 1 then
+                text = QR.Theme.green .. "> " .. text .. "|r"
+            end
+            if step.held then
+                local function MoveOn() QR.Route:MoveOn(step.key) end
+                local why = "Not everyone has finished: " .. step.waiting .. ". Click to move on anyway."
+                Add(text, MoveOn, step.label, why)
+                Add(QR.Theme.red .. "   Waiting for " .. step.waiting .. "|r", MoveOn, step.label, why)
+                Add(QR.Theme.brick .. "   Click here to move on|r", MoveOn, step.label, why)
+            else
+                Add(text, function()
+                    QR.Nav:Detour({ kind = "step", questID = step.questID, key = step.key, label = step.label })
+                end, step.label, "Click to do this one now. Your route's order stays as it is.")
+            end
         end
     end
 

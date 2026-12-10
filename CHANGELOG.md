@@ -1,5 +1,10 @@
 # Change log
 
+## 0.9.4
+
+- Hide the on-screen navigator with the X on it, in Setup, or with `/qr arrow`.
+- The "waiting for your party" warning has moved from the navigator to the next steps list. It shows there even if you've turned the list off.
+
 ## 0.9.3
 
 - When you move to another step, the game's focused quest and the preview map move with it. Turn this off in Setup.

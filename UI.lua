@@ -642,10 +642,8 @@ function UI:DrawSetup()
 
     list:Add(10).text:SetText("")
     Heading(list, "Settings")
-    Setting(list, "Show the direction arrow", not QR.db.hideArrow, function()
-        QR.db.hideArrow = not QR.db.hideArrow or nil
-        if QR.Nav:Active() then QR.Nav:ShowArrow() end
-        UI:Refresh()
+    Setting(list, "Show the on-screen navigator (the direction arrow)", not QR.db.hideArrow, function()
+        QR.Nav:SetArrowShown(QR.db.hideArrow)
     end)
     Setting(list, "Draw the route on the world map", not QR.db.hideMapRoute, function()
         QR.db.hideMapRoute = not QR.db.hideMapRoute or nil

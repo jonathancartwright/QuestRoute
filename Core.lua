@@ -118,9 +118,8 @@ SlashCmdList.QUESTROUTE = function(input)
     elseif input == "minimap" then
         QR.MinimapButton:Toggle()
     elseif input == "arrow" then
-        QR.db.hideArrow = not QR.db.hideArrow or nil
-        if QR.Nav:Active() then QR.Nav:ShowArrow() end
-        QR:Print(QR.db.hideArrow and "arrow hidden." or "arrow shown.")
+        QR.Nav:SetArrowShown(QR.db.hideArrow)
+        QR:Print(QR.db.hideArrow and "navigator hidden." or "navigator shown.")
     elseif input == "reset" then
         QR.db.window, QR.db.arrow, QR.db.tracker, QR.db.minimapAngle = nil, nil, nil, nil
         ReloadUI()
