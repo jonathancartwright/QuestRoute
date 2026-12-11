@@ -698,6 +698,10 @@ function UI:DrawSetup()
     Setting(list, "Show the on-screen navigator (the direction arrow)", not QR.db.hideArrow, function()
         QR.Nav:SetArrowShown(QR.db.hideArrow)
     end)
+    Setting(list, "Stay on travel paths (needs Shortest Path Forever). Untick to venture straight there.",
+        not QR.db.venture, function()
+        QR.Nav:SetVenture(not QR.db.venture)
+    end)
     Setting(list, "Draw the route on the world map", not QR.db.hideMapRoute, function()
         QR.db.hideMapRoute = not QR.db.hideMapRoute or nil
         QR.Map:Draw()

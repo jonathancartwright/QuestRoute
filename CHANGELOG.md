@@ -1,5 +1,9 @@
 # Change log
 
+## 0.11.0
+
+- New choice between staying on travel paths and venturing. Venture keeps the arrow and the map line but points straight there, without Shortest Path's road-by-road route. Untick "Stay on travel paths" in Setup, or type `/qr venture` (`/qr paths` to switch back). Trips that need a boat or zeppelin still show the way.
+
 ## 0.10.0
 
 - New Gather tab (needs GatherMate2): pick herbs, ore, fishing spots or treasure, tick the ones you want, and follow a route through them in your zone. If your zone has none, it tells you where the closest one is and points you there.

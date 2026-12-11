@@ -1,6 +1,7 @@
 -- Guidance along the itinerary.
 -- With Shortest Path Forever installed, it draws the real travel path (roads,
--- flights, boats). Our own arrow shows the current step either way.
+-- flights, boats), unless you've chosen to venture. Our own arrow shows the
+-- current step either way.
 local _, QR = ...
 
 local Nav = {}
@@ -33,9 +34,30 @@ function Nav:Active()
     return QR.char and QR.char.navigating
 end
 
+local function CancelSPF()
+    local api = SPF()
+    if api and api.Cancel then pcall(api.Cancel, OWNER) end
+end
+
+-- Teldrassil and Darnassus: an island, though it counts as part of Kalimdor.
+local ISLAND = { [1438] = true, [1457] = true }
+
+-- Another continent (or that island) takes a boat or zeppelin, so directions are
+-- worth having even when venturing.
+local function Overseas(stop)
+    local me = QR.Locations:Player()
+    if not me or not stop then return false end
+    return me.continent ~= stop.point.continent or (ISLAND[me.map] or false) ~= (ISLAND[stop.point.map] or false)
+end
+
 local function SendToSPF(stops)
     local api = SPF()
     if not api or not api.NavigateRoute then return end
+    if QR.db.venture and not Overseas(stops[1]) then
+        CancelSPF()
+        Nav.sent = nil
+        return
+    end
     -- If the player has since picked their own destination (or cleared ours) in
     -- Shortest Path, leave it alone until they press Start or Fastest order again.
     if Nav.sent and api.CurrentStop and not api.CurrentStop(OWNER) then return end
@@ -53,11 +75,6 @@ local function SendToSPF(stops)
     end
     local ok, accepted = pcall(api.NavigateRoute, OWNER, list)
     if ok and accepted then Nav.sent = true end
-end
-
-local function CancelSPF()
-    local api = SPF()
-    if api and api.Cancel then pcall(api.Cancel, OWNER) end
 end
 
 ---------------------------------------------------------------------------
@@ -383,6 +400,17 @@ function Nav:DrawArrow()
         target.point = nearest
         self:Update(true)
     end
+end
+
+-- Venture: just the arrow and the map line, pointing straight there.
+-- Otherwise Shortest Path also lays out the way by road, flight and boat.
+function Nav:SetVenture(on)
+    QR.db.venture = on or nil
+    self.sent = nil
+    self:Update(true)
+    QR:Print(on and "venturing: the arrow points straight there. Go any way you like."
+        or "following travel paths: Shortest Path Forever shows the way.")
+    QR.UI:Refresh()
 end
 
 function Nav:SetArrowShown(shown)
